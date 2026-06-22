@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Homemade Engineering Projects — Factory & R&D Ready</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #06080c;
+      --surface: #0e1117;
+      --surface2: #151b23;
+      --border: #1e2530;
+      --accent: #a78bfa;
+      --accent2: #c4b5fd;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 80px 20px;
+      background: radial-gradient(ellipse 90% 55% at 50% 0%,
+        rgba(167,139,250,0.13) 0%, transparent 65%),
+        linear-gradient(180deg, #0e1117 0%, var(--bg) 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle, #1e2530 1px, transparent 1px);
+      background-size: 36px 36px; opacity: 0.5;
+    }
+    .hero-label { font-size: 0.68rem; letter-spacing: 5px; color: var(--accent); text-transform: uppercase; margin-bottom: 22px; position: relative; }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; position: relative; }
+    .hero h1 span { color: var(--accent); }
+    .hero h1 em { font-style: normal; color: var(--cyan); }
+    .hero-sub { color: var(--muted); max-width: 620px; line-height: 1.8; font-size: 1rem; margin-bottom: 36px; position: relative; }
+    .hero-warning {
+      background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3);
+      border-radius: 10px; padding: 14px 24px; max-width: 660px;
+      font-size: 0.84rem; color: var(--yellow); line-height: 1.6;
+      margin-bottom: 44px; position: relative;
+    }
+    .hero-warning strong { color: #fde68a; }
+    .hero-stats { display: flex; gap: 52px; flex-wrap: wrap; justify-content: center; position: relative; margin-bottom: 50px; }
+    .stat-num { font-size: 2.1rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+    .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; position: relative; }
+    .chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 14px; font-size: 0.76rem; color: var(--muted); }
+    .chip.hi { border-color: var(--accent); color: var(--accent); background: rgba(167,139,250,0.08); }
+
+    /* ── SECTION DIVIDER ── */
+    .section-header { max-width: 1400px; margin: 60px auto 0; padding: 0 24px; }
+    .section-title { font-size: 0.68rem; color: var(--accent); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 6px; }
+    .section-line { height: 1px; background: linear-gradient(90deg, var(--accent) 0%, transparent 60%); margin-bottom: 8px; }
+    .section-desc { color: var(--muted); font-size: 0.88rem; }
+
+    /* ── FILTERS ── */
+    .filters { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; padding: 28px 20px 16px; max-width: 1200px; margin: 0 auto; }
+    .fbtn { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 7px 18px; font-size: 0.76rem; color: var(--muted); cursor: pointer; transition: all 0.18s; }
+    .fbtn:hover, .fbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ── GRID ── */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 22px; padding: 24px 24px 80px; max-width: 1400px; margin: 0 auto; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 20px 60px rgba(167,139,250,0.12); }
+
+    .card-img { position: relative; height: 210px; overflow: hidden; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.65); transition: transform 0.4s, filter 0.3s; }
+    .card:hover .card-img img { transform: scale(1.06); filter: brightness(0.85); }
+    .card-img-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 35%, var(--surface) 100%); }
+    .card-badge-cat { position: absolute; top: 12px; left: 12px; font-size: 0.62rem; background: rgba(6,8,12,0.82); border: 1px solid var(--border); color: var(--cyan); padding: 3px 9px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; }
+    .card-badge-lvl { position: absolute; top: 12px; right: 12px; font-size: 0.62rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; }
+    .lvl-home { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.35); }
+    .lvl-submit { background: rgba(167,139,250,0.15); color: var(--accent); border: 1px solid rgba(167,139,250,0.4); }
+    .lvl-prod { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.35); }
+
+    .card-body { padding: 18px 22px 22px; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+    .card-id { font-size: 0.66rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; }
+    .card-title { font-size: 1.04rem; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; flex: 1; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 0.65rem; padding: 3px 9px; border-radius: 20px; background: var(--surface2); color: #94a3b8; border: 1px solid var(--border); }
+    .tag-hi { background: rgba(167,139,250,0.1); color: var(--accent); border-color: rgba(167,139,250,0.35); }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+    .card-meta { font-size: 0.7rem; color: var(--muted); }
+    .card-open { font-size: 0.74rem; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }
+
+    /* ── MODAL ── */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 3000; overflow-y: auto; padding: 30px 16px; }
+    .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; max-width: 920px; width: 100%; overflow: hidden; position: relative; }
+    .modal-img { width: 100%; height: 270px; object-fit: cover; filter: brightness(0.55); display: block; }
+    .modal-img-overlay { position: absolute; top: 0; left: 0; right: 0; height: 270px; background: linear-gradient(to bottom, transparent 25%, var(--surface) 100%); }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: rgba(6,8,12,0.8); border: 1px solid var(--border); color: var(--muted); width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5; transition: all 0.2s; }
+    .modal-close:hover { color: var(--accent); border-color: var(--accent); }
+    .modal-inner { padding: 32px 38px 44px; }
+    .modal-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .modal-id { font-size: 0.67rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+    .modal-lvl { font-size: 0.62rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px; border-radius: 4px; }
+    .modal-duration { font-size: 0.7rem; color: var(--muted); margin-left: auto; }
+    .modal-title { font-size: 1.65rem; font-weight: 900; color: var(--text); line-height: 1.25; margin-bottom: 8px; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 26px; }
+    .modal-body { font-size: 0.91rem; color: #8b949e; line-height: 1.82; }
+    .modal-body h2 { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 3px; margin: 30px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+    .modal-body h3 { font-size: 0.93rem; color: var(--cyan); font-weight: 700; margin: 18px 0 7px; }
+    .modal-body p { margin-bottom: 12px; }
+    .modal-body ul, .modal-body ol { padding-left: 20px; margin-bottom: 12px; }
+    .modal-body li { margin-bottom: 6px; }
+    .modal-body strong { color: var(--text); }
+    .modal-body pre { background: #060810; border: 1px solid var(--border); border-radius: 8px; padding: 18px; overflow-x: auto; margin: 14px 0; }
+    .modal-body code { font-family: 'Cascadia Code','Fira Code',monospace; font-size: 0.81rem; color: #93c5fd; }
+    .modal-body pre code { color: #93c5fd; }
+    .modal-body :not(pre)>code { background: var(--surface2); color: var(--cyan); padding: 2px 6px; border-radius: 4px; font-size: 0.83rem; }
+    .modal-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.85rem; }
+    .modal-body td, .modal-body th { border: 1px solid var(--border); padding: 8px 12px; }
+    .modal-body th { background: var(--surface2); color: var(--accent); text-align: left; }
+    .specs-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 10px; margin: 14px 0 22px; }
+    .spec-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .spec-val { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .spec-key { font-size: 0.67rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 1px; }
+    .callout { border-radius: 8px; padding: 13px 18px; margin: 14px 0; font-size: 0.85rem; line-height: 1.65; }
+    .callout-tip { background: rgba(34,211,238,0.06); border: 1px solid rgba(34,211,238,0.25); color: var(--cyan); }
+    .callout-warn { background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.3); color: var(--yellow); }
+    .callout-danger { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+
+    @media(max-width:600px){
+      .modal-inner { padding: 20px 18px 30px; }
+      .modal-title { font-size: 1.25rem; }
+      .modal-img { height: 180px; }
+      .modal-img-overlay { height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label">🏠 Homemade Engineering Portfolio</div>
+  <h1>Build It at Home.<br><span>Submit It</span> to <em>Industry.</em></h1>
+  <p class="hero-sub">15 real-world mechatronics, robotics, and embedded projects you can build with a soldering iron, a 3D printer, and determination — designed to impress factories, R&D labs, and hiring managers.</p>
+  <div class="hero-warning">
+    <strong>⚡ The goal isn't a YouTube project.</strong> Every project here is designed to demonstrate engineering judgment: component selection rationale, failure mode awareness, calibration procedures, documentation, and measurable outcomes. That's what separates a portfolio piece from a hobby toy.
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">15</div><div class="stat-label">Projects</div></div>
+    <div><div class="stat-num">~€80</div><div class="stat-label">Avg. BOM Cost</div></div>
+    <div><div class="stat-num">100%</div><div class="stat-label">Homemade-Buildable</div></div>
+    <div><div class="stat-num">R&D</div><div class="stat-label">Factory Ready</div></div>
+  </div>
+  <div class="hero-chips">
+    <span class="chip hi">Arduino / STM32</span>
+    <span class="chip hi">ESP32</span>
+    <span class="chip">Raspberry Pi</span>
+    <span class="chip hi">3D Printing</span>
+    <span class="chip">OpenCV</span>
+    <span class="chip hi">FreeRTOS</span>
+    <span class="chip">PID Control</span>
+    <span class="chip hi">PCB Design</span>
+    <span class="chip">MQTT / IoT</span>
+    <span class="chip">ROS 2</span>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters">
+  <button class="fbtn active" data-filter="all">All Projects</button>
+  <button class="fbtn" data-filter="robotics">Robotics</button>
+  <button class="fbtn" data-filter="iot">IoT</button>
+  <button class="fbtn" data-filter="control">Control</button>
+  <button class="fbtn" data-filter="vision">Vision</button>
+  <button class="fbtn" data-filter="automation">Automation</button>
+  <button class="fbtn" data-filter="safety">Safety</button>
+</div>
+
+<!-- GRID -->
+<div class="grid" id="grid">
+
+  <!-- ═══ PROJECT H-001 ═══ -->
+  <div class="card" data-cat="robotics control"
+    data-id="H-001" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="6–8 weeks" data-cat-label="Robotics"
+    data-img="https://images.unsplash.com/photo-1563207153-f403bf289096?w=800&q=80"
+    data-title="Desktop PID Reaction Trainer — Visualise Control Theory in Hardware"
+    data-tags="Arduino-Uno,DC-Motor,Encoder,PID,Processing,Serial"
+    data-content="## What You're Building
+
+A desktop-sized closed-loop motor speed controller that lets you tune P, I, and D gains in real time via potentiometers while watching the step response plot live on a PC using the Processing GUI. The entire thing sits on a laser-cut or 3D-printed base and costs under €25.
+
+## Why It Impresses Factories
+
+Control engineers and automation companies interview for PID understanding constantly. Walking into an interview with a physical device you built — where you can explain overshoot, integral windup, derivative kick, and anti-windup from your own experimental data — is a level above everyone describing textbook examples.
+
+## Bill of Materials (€22 total)
+
+| Component | Source | ~Cost |
+|---|---|---|
+| Arduino Uno R3 | AliExpress | €3 |
+| JGA25-370 DC gearmotor + encoder | AliExpress | €5 |
+| L298N motor driver | AliExpress | €1.50 |
+| 3× 10kΩ potentiometers | Local | €1 |
+| 128×64 OLED (SSD1306) | AliExpress | €2 |
+| 9V 1A power supply | Scrap | — |
+| 3D-printed/laser-cut enclosure | Home | €2 |
+
+## Arduino Firmware
+
+```cpp
+// Closed-loop velocity PID at 50Hz
+#include <PID_v1.h>
+
+double setpoint = 150.0; // RPM
+double measured_rpm, output;
+double Kp, Ki, Kd;
+
+PID motor_pid(&measured_rpm, &output, &setpoint, Kp, Ki, Kd, DIRECT);
+
+void loop() {
+  // Read pot values and update gains live
+  Kp = analogRead(A0) / 102.0;  // 0–10
+  Ki = analogRead(A1) / 1023.0; // 0–1
+  Kd = analogRead(A2) / 1023.0;
+  motor_pid.SetTunings(Kp, Ki, Kd);
+
+  measured_rpm = encoder_compute_rpm();
+  motor_pid.Compute();
+  analogWrite(PWM_PIN, constrain(output, 0, 255));
+
+  // Stream to PC for live graph
+  Serial.print(setpoint); Serial.print(',');
+  Serial.println(measured_rpm);
+}
+```
+
+## Processing GUI
+
+Build a serial plotter in Processing (free, Java-based) that shows:
+- Real-time setpoint vs measured RPM line chart
+- Live Kp, Ki, Kd values
+- Overshoot % and rise time calculated on-screen
+
+## What to Document for Submission
+
+- Step response graphs at 5 different Kp values (Kd=0, Ki=0)
+- Demonstrate integral windup with and without anti-windup clamping
+- Table: Kp/Ki/Kd combinations and their steady-state error
+- 1-page written analysis: why did underdamped response occur at Kp=8?
+
+## Submission Talking Point
+
+'I built a hardware PID trainer to develop physical intuition for gain tuning beyond textbook exercises. I can show you how integral windup occurs in hardware and explain the anti-windup strategy I implemented.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1563207153-f403bf289096?w=800&q=80" alt="PID Trainer" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Robotics / Control</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-001</div>
+      <div class="card-title">Desktop PID Reaction Trainer</div>
+      <div class="card-desc">Hardware PID speed controller with live gain tuning via potentiometers and real-time step response plotting. Built for €22 — explains itself in any interview.</div>
+      <div class="card-tags"><span class="tag tag-hi">PID</span><span class="tag">Arduino</span><span class="tag">Encoder</span><span class="tag">Processing</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 6–8 weeks · ~€22</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-002 ═══ -->
+  <div class="card" data-cat="iot automation"
+    data-id="H-002" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="5–7 weeks" data-cat-label="IoT / Automation"
+    data-img="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80"
+    data-title="Modular Home Energy Monitor — Real-Time Dashboard & Anomaly Alerts"
+    data-tags="ESP32,CT-Clamp,MQTT,InfluxDB,Grafana,ADS1115,Docker"
+    data-content="## What You're Building
+
+A non-invasive energy monitor using CT clamps that measures real power, apparent power, and power factor per circuit. Data streams to a self-hosted InfluxDB + Grafana stack over MQTT. An anomaly detection rule alerts via Telegram when consumption spikes above a learned baseline.
+
+## Why It Impresses R&D Companies
+
+Energy monitoring, industrial IoT, and smart factory dashboards are booming. This project demonstrates: analog signal conditioning, RMS computation in firmware, MQTT protocol, time-series database design, and basic anomaly detection. Those five competencies appear on almost every junior IoT role description.
+
+## Bill of Materials (~€45)
+
+| Component | Cost |
+|---|---|
+| ESP32 DevKit | €4 |
+| 2× SCT-013-030 CT clamps (30A) | €8 |
+| ADS1115 16-bit ADC | €3 |
+| Burden resistors 33Ω + caps | €1 |
+| 5V 2A USB power supply | €3 |
+| Raspberry Pi 3B (or old PC) — Docker host | owned |
+| Project box + DIN mount | €6 |
+
+## ESP32 RMS Computation
+
+```cpp
+// Sample CT clamp at 1kHz for 1 full AC cycle (20ms at 50Hz)
+float compute_rms_current(uint8_t channel) {
+  float sum_sq = 0;
+  const int N = 20;  // 20ms at 1kHz = 1 cycle
+  for (int i = 0; i < N; i++) {
+    float raw = ads.readADC_SingleEnded(channel) * 0.0001875f; // mV
+    float amps = (raw / BURDEN_R_OHMS) * CT_TURNS;
+    sum_sq += amps * amps;
+    delay(1);
+  }
+  return sqrt(sum_sq / N);
+}
+```
+
+## MQTT Payload
+
+```json
+{
+  "ts": 1719001200,
+  "circuit": "kitchen",
+  "irms_A": 4.21,
+  "vrms_V": 231.4,
+  "power_W": 963.1,
+  "pf": 0.99
+}
+```
+
+## Anomaly Detection (Telegraf + InfluxDB Task)
+
+```flux
+// Alert if power 50% above 7-day rolling average
+from(bucket: "energy")
+  |> range(start: -15m)
+  |> mean()
+  |> map(fn: (r) => ({r with alert: r._value > baseline * 1.5}))
+```
+
+## What to Document
+
+- Accuracy comparison vs calibrated smart plug (target < 3% error)
+- 24-hour power profile graph for 3 different circuits
+- Description of calibration procedure (phase calibration)
+- Anomaly detection sensitivity analysis
+
+## Submission Talking Point
+
+'I designed a non-invasive energy monitoring system from sensor signal conditioning through firmware, MQTT telemetry, time-series storage, and automated anomaly alerting — the full IoT stack from ADC to dashboard.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80" alt="Energy Monitor" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">IoT / Automation</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-002</div>
+      <div class="card-title">Home Energy Monitor — Real-Time Dashboard & Alerts</div>
+      <div class="card-desc">Non-invasive CT clamp energy monitor with ESP32, ADS1115 RMS computation, MQTT telemetry, and self-hosted InfluxDB/Grafana with Telegram anomaly alerts.</div>
+      <div class="card-tags"><span class="tag tag-hi">ESP32</span><span class="tag">MQTT</span><span class="tag">InfluxDB</span><span class="tag">CT Clamp</span><span class="tag">Grafana</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 5–7 weeks · ~€45</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-003 ═══ -->
+  <div class="card" data-cat="robotics control"
+    data-id="H-003" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="7–10 weeks" data-cat-label="Robotics"
+    data-img="https://images.unsplash.com/photo-1561736778-92e52a7769ef?w=800&q=80"
+    data-title="3-DOF Robotic Arm — Geometric IK + Trajectory Interpolation"
+    data-tags="Arduino-Mega,MG996R,Inverse-Kinematics,SCARA,3D-Print,Serial-Control"
+    data-content="## What You're Building
+
+A 3-DOF desktop robotic arm (base rotation + shoulder + elbow) built from 3D-printed parts and MG996R digital servos. Controlled via a Python GUI that sends target XY coordinates; the Arduino solves inverse kinematics and performs joint-space trajectory interpolation for smooth motion.
+
+## Why It Impresses Factories
+
+A working robotic arm with real IK — not just servo sliders — demonstrates spatial reasoning, coordinate transforms, and motion planning. For any automation, robotics, or manufacturing R&D role this is the project that gets you in the room.
+
+## Bill of Materials (~€38)
+
+| Component | Cost |
+|---|---|
+| Arduino Mega 2560 | €8 |
+| 3× MG996R digital servo | €9 |
+| PCA9685 16-ch PWM driver | €3 |
+| 5V 5A power supply (servos demand it) | €7 |
+| ~200g PLA filament | €3 |
+| Aluminium M3 hardware | €2 |
+
+## Inverse Kinematics (Arduino C++)
+
+```cpp
+struct JointAngles { float base, shoulder, elbow; };
+
+JointAngles solve_ik(float x, float y, float z) {
+  float L1 = 120.0f, L2 = 100.0f; // mm
+
+  float base = atan2f(y, x);
+  float r    = sqrtf(x*x + y*y);
+  float h    = z - 60.0f; // subtract base height
+
+  float D = (r*r + h*h - L1*L1 - L2*L2) / (2*L1*L2);
+  D = constrain(D, -1.0f, 1.0f); // clamp — prevent domain error
+
+  float elbow    = atan2f(-sqrtf(1 - D*D), D); // elbow-down
+  float shoulder = atan2f(h, r) - atan2f(L2*sinf(elbow), L1 + L2*cosf(elbow));
+
+  return { degrees(base), degrees(shoulder), degrees(elbow) };
+}
+```
+
+## Trajectory Interpolation
+
+```cpp
+// Move from current angles to target angles in N steps over T ms
+void move_to(JointAngles target, int steps, int total_ms) {
+  JointAngles current = get_current_angles();
+  for (int i = 1; i <= steps; i++) {
+    float t = (float)i / steps;
+    // Cubic ease-in-out
+    float ease = t < 0.5f ? 4*t*t*t : 1 - powf(-2*t+2,3)/2;
+    JointAngles interp = {
+      current.base     + (target.base     - current.base)     * ease,
+      current.shoulder + (target.shoulder - current.shoulder) * ease,
+      current.elbow    + (target.elbow    - current.elbow)    * ease
+    };
+    set_servo_angles(interp);
+    delay(total_ms / steps);
+  }
+}
+```
+
+## Python GUI (Tkinter)
+
+- XY coordinate canvas — click to send target point
+- Live joint angle readout
+- 'Record path' → 'Play back' for simple pick-and-place sequences
+- Singularity detection: warn user when target is out of reach
+
+## What to Document
+
+- Workspace diagram (reachable vs unreachable zones)
+- Accuracy test: 10 target points, measure end-effector position error with ruler
+- Comparison: linear vs cubic interpolation motion quality (video frames)
+- Singularity analysis: what happens at r=0 and why
+
+## Submission Talking Point
+
+'I implemented analytical inverse kinematics and smooth trajectory interpolation from scratch — no robotics library — and validated workspace accuracy against a physical reference grid.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1561736778-92e52a7769ef?w=800&q=80" alt="Robotic Arm" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Robotics</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-003</div>
+      <div class="card-title">3-DOF Desktop Robotic Arm — Geometric IK + Trajectory Interpolation</div>
+      <div class="card-desc">3D-printed arm with MG996R servos, analytical inverse kinematics, cubic ease interpolation, and a Python GUI for coordinate-click control and path recording.</div>
+      <div class="card-tags"><span class="tag tag-hi">Inverse Kinematics</span><span class="tag">Arduino</span><span class="tag">3D Print</span><span class="tag">Python</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 7–10 weeks · ~€38</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PROJECT H-004 ═══ -->
+  <div class="card" data-cat="iot safety"
+    data-id="H-004" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="4–5 weeks" data-cat-label="IoT / Safety"
+    data-img="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80"
+    data-title="Wearable Fatigue Detection Band — HRV & EEG Proxy Alert System"
+    data-tags="ESP32,MAX30105,MPU6050,BLE,Python,Signal-Processing,Wearable"
+    data-content="## What You're Building
+
+A wrist-worn device that uses a MAX30105 pulse oximeter and MPU-6050 accelerometer to monitor heart rate variability (HRV) and micro-movement patterns as proxies for operator fatigue. When fatigue indicators breach thresholds, a haptic vibration alert fires and a BLE notification is sent to a supervisor dashboard.
+
+## Why It Impresses R&D Companies
+
+Industrial fatigue monitoring is a serious safety R&D area. Automotive, mining, and heavy machinery companies actively research wearable alerting. This project shows signal processing, wearable hardware design, wireless protocols, and safety-system thinking — a rare combination at junior level.
+
+## Bill of Materials (~€28)
+
+| Component | Cost |
+|---|---|
+| ESP32 (small form: XIAO ESP32C3) | €5 |
+| MAX30105 pulse oximeter breakout | €4 |
+| MPU-6050 IMU | €2 |
+| 3.7V 400mAh LiPo | €4 |
+| TP4056 charging module | €1 |
+| ERM vibration motor | €1.50 |
+| 3D-printed wrist enclosure | €2 |
+
+## HRV Computation from MAX30105
+
+```cpp
+// Detect R-peaks from IR waveform and compute RMSSD
+float compute_rmssd(uint32_t* ir_buffer, int len) {
+  // 1. Bandpass filter IR signal (0.5–3Hz = 30–180 BPM range)
+  // 2. Find peaks using threshold + minimum distance
+  // 3. Compute RR intervals in ms
+  // 4. RMSSD = RMS of successive RR differences
+
+  float sum_sq = 0;
+  for (int i = 1; i < num_peaks - 1; i++) {
+    float diff = rr_intervals[i] - rr_intervals[i-1];
+    sum_sq += diff * diff;
+  }
+  return sqrt(sum_sq / (num_peaks - 2));
+}
+// Low RMSSD (<20ms) = high sympathetic arousal = fatigue marker
+```
+
+## Fatigue Score Algorithm
+
+```cpp
+float compute_fatigue_score(float rmssd, float movement_variance) {
+  // Normalise both signals to 0–1 range
+  float hrv_score = map_float(rmssd, 15.0f, 60.0f, 1.0f, 0.0f); // low HRV = high fatigue
+  float mov_score = map_float(movement_variance, 0.0f, 0.5f, 1.0f, 0.0f); // low movement = drowsy
+
+  return 0.6f * hrv_score + 0.4f * mov_score; // weighted composite
+}
+
+void check_alert(float score) {
+  if (score > FATIGUE_THRESHOLD) {
+    vibration_motor_pulse(3, 200); // 3 × 200ms pulses
+    ble_notify_supervisor(score);
+  }
+}
+```
+
+## BLE Notification to Supervisor Dashboard
+
+Use NimBLE on ESP32. Supervisor's phone or dashboard PC reads the custom GATT characteristic every 30 seconds and displays fatigue trend per worker.
+
+## What to Document
+
+- Signal processing pipeline diagram (raw IR → filtered → peaks → HRV)
+- Correlation study: self-report fatigue vs computed score over 4-hour session
+- False positive / false negative analysis at different threshold levels
+- Power consumption log — target > 8 hours on 400mAh battery
+- Ethical note: data is local-only, no cloud transmission
+
+## Submission Talking Point
+
+'I built a wearable fatigue monitoring system integrating optical pulse sensing, IMU signal processing, and a composite HRV-based fatigue algorithm — designed for safety-critical industrial applications.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80" alt="Wearable Health" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">IoT / Safety</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-004</div>
+      <div class="card-title">Wearable Fatigue Detection Band — HRV Alert System</div>
+      <div class="card-desc">Wrist-worn ESP32 device using MAX30105 HRV analysis and accelerometer movement patterns to compute a composite fatigue score with haptic + BLE supervisor alerts.</div>
+      <div class="card-tags"><span class="tag tag-hi">HRV</span><span class="tag">MAX30105</span><span class="tag">ESP32</span><span class="tag">BLE</span><span class="tag">Wearable</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 4–5 weeks · ~€28</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-005 ═══ -->
+  <div class="card" data-cat="vision automation"
+    data-id="H-005" data-lvl="Production" data-lvl-class="lvl-prod"
+    data-duration="8–10 weeks" data-cat-label="Vision / Automation"
+    data-img="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80"
+    data-title="Machine Vision Quality Inspector — Homemade Inspection Station"
+    data-tags="Raspberry-Pi,OpenCV,Python,LED-Ring,Relay,Classification,Flask"
+    data-content="## What You're Building
+
+A desktop quality inspection station using a Raspberry Pi 4 and Pi Camera with controlled ring LED lighting. OpenCV classifies small manufactured parts (screws, gaskets, washers) by presence, correct orientation, and surface defects. A relay triggers a pass/fail air-puff separator. A Flask web dashboard shows live results and statistics.
+
+## Why It Impresses Factories
+
+Vision-based quality inspection is one of the most requested automation capabilities in manufacturing. This project is compact, reproducible, and demonstrates the exact workflow a machine vision engineer uses: lighting design, calibration, feature extraction, classification, and actuator integration.
+
+## Bill of Materials (~€65)
+
+| Component | Cost |
+|---|---|
+| Raspberry Pi 4 (2GB) | €35 |
+| Pi Camera Module 3 | €18 |
+| White LED ring (60mm, 5V) | €4 |
+| 5V relay module | €1 |
+| 12V micro air valve (pass/fail) | €6 |
+| 3D-printed inspection jig | €2 |
+
+## Inspection Pipeline
+
+```python
+import cv2
+import numpy as np
+
+def inspect_part(frame):
+    # 1. Isolate inspection zone (fixed ROI)
+    roi = frame[ROI_Y:ROI_Y+ROI_H, ROI_X:ROI_X+ROI_W]
+
+    # 2. Background subtraction — detect part presence
+    gray   = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+    _, bw  = cv2.threshold(gray, 80, 255, cv2.THRESH_BINARY_INV)
+    area   = cv2.countNonZero(bw)
+
+    if area < PART_AREA_MIN:
+        return 'NO_PART'
+
+    # 3. Contour analysis — check shape
+    cnts, _ = cv2.findContours(bw, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cnt     = max(cnts, key=cv2.contourArea)
+    circularity = 4 * np.pi * cv2.contourArea(cnt) / (cv2.arcLength(cnt,True)**2)
+
+    if circularity < 0.75:
+        return 'WRONG_ORIENTATION'
+
+    # 4. Defect detection — Laplacian surface analysis
+    lap_var = cv2.Laplacian(gray, cv2.CV_64F).var()
+    if lap_var > SURFACE_DEFECT_THRESHOLD:
+        return 'SURFACE_DEFECT'
+
+    return 'PASS'
+```
+
+## Relay Integration
+
+```python
+import RPi.GPIO as GPIO
+RELAY_PASS_PIN = 17
+RELAY_FAIL_PIN = 18
+
+def actuate(result):
+    if result == 'PASS':
+        GPIO.output(RELAY_PASS_PIN, GPIO.HIGH)
+    else:
+        GPIO.output(RELAY_FAIL_PIN, GPIO.HIGH)
+    time.sleep(0.15)  # 150ms air puff
+    GPIO.output(RELAY_PASS_PIN, GPIO.LOW)
+    GPIO.output(RELAY_FAIL_PIN, GPIO.LOW)
+```
+
+## Flask Dashboard
+
+- Live camera feed with overlaid result bounding box
+- Running counters: Total / Pass / Fail / Rate
+- Per-defect-type breakdown pie chart
+- CSV export of inspection log
+
+## Lighting Design Note
+
+Consistent lighting is 80% of machine vision. Use diffuse ring LED directly above, blackout the inspection box sides, and run at fixed PWM to eliminate flicker. Add a photoelectric trigger to capture the frame only when a part is present — eliminates false triggers on empty stage.
+
+## What to Document
+
+- Confusion matrix: 50 PASS + 50 intentional FAIL parts
+- Accuracy result (target >95%)
+- Processing time per frame (target <200ms on Pi 4)
+- Lighting sensitivity study: results at 3 different LED intensities
+
+## Submission Talking Point
+
+'I designed a complete machine vision inspection station: controlled lighting, ROI-based feature extraction, multi-stage defect classification, and relay-controlled pass/fail separation — demonstrated on real manufactured parts.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="Vision Inspector" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Vision / Automation</span>
+      <span class="card-badge-lvl lvl-prod">Production-Grade</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-005</div>
+      <div class="card-title">Machine Vision Quality Inspector — Homemade Inspection Station</div>
+      <div class="card-desc">Raspberry Pi + Pi Camera inspection station with controlled LED lighting, OpenCV multi-stage defect classification, relay-triggered pass/fail separation, and live Flask dashboard.</div>
+      <div class="card-tags"><span class="tag tag-hi">OpenCV</span><span class="tag">Pi Camera</span><span class="tag">Flask</span><span class="tag">Relay</span><span class="tag">Classification</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 8–10 weeks · ~€65</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-006 ═══ -->
+  <div class="card" data-cat="control automation"
+    data-id="H-006" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="5–7 weeks" data-cat-label="Control / Automation"
+    data-img="https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&q=80"
+    data-title="Stepper Motor CNC Router Controller — G-code Interpreter on Arduino"
+    data-tags="Arduino-Mega,GRBL,Stepper,A4988,G-code,CNC,End-stops"
+    data-content="## What You're Building
+
+A 2-axis (X/Y) desktop CNC pen plotter using NEMA 17 stepper motors, A4988 drivers, and a custom GRBL-based firmware on Arduino Mega with homing end-stops, acceleration ramping, and a Python G-code sender with progress visualisation.
+
+## Why It Impresses Companies
+
+CNC machine control, motion planning, and G-code are industrial fundamentals. Even if you build it as a pen plotter, the engineering principles — step pulse generation, acceleration profiles, homing routines, and coordinate systems — are identical to a milling machine. You can explain that confidently.
+
+## Bill of Materials (~€55)
+
+| Component | Cost |
+|---|---|
+| Arduino Mega 2560 | €8 |
+| 2× NEMA 17 stepper motors | €12 |
+| 2× A4988 stepper driver + heatsinks | €4 |
+| 2× endstop microswitches | €1 |
+| 12V 5A power supply | €8 |
+| GT2 belt + 20T pulleys + linear rails | €14 |
+| 3D-printed axis mounts | €4 |
+
+## GRBL-Style Step Generation (Timer ISR)
+
+```cpp
+// Timer1 ISR — fires at variable rate to produce step pulses
+ISR(TIMER1_COMPA_vect) {
+  if (step_count_x > 0) {
+    PORTD |= (1 << STEP_X_PIN);   // step pulse high
+    delayMicroseconds(2);
+    PORTD &= ~(1 << STEP_X_PIN);  // step pulse low
+    step_count_x--;
+
+    // Update speed based on trapezoidal acceleration profile
+    current_speed = min(current_speed + ACCEL_RATE, max_speed);
+    OCR1A = F_CPU / (current_speed * STEPS_PER_MM);
+  }
+}
+```
+
+## G-code Parser
+
+```cpp
+void parse_gcode(char* line) {
+  float X = parse_param(line, 'X');
+  float Y = parse_param(line, 'Y');
+  float F = parse_param(line, 'F'); // feedrate mm/min
+
+  if (strncmp(line, "G0", 2) == 0 || strncmp(line, "G1", 2) == 0) {
+    move_to_mm(X, Y, F);
+  } else if (strncmp(line, "G28", 3) == 0) {
+    home_all_axes(); // drive to endstops
+  } else if (strncmp(line, "G90", 3) == 0) {
+    coord_mode = ABSOLUTE;
+  } else if (strncmp(line, "G91", 3) == 0) {
+    coord_mode = RELATIVE;
+  }
+}
+```
+
+## Homing Routine
+
+```cpp
+void home_axis(uint8_t axis) {
+  // 1. Move toward endstop at slow speed
+  while (digitalRead(endstop_pin[axis]) == HIGH)
+    step_single(axis, -1);
+  // 2. Back off 5mm
+  move_mm(axis, 5.0f);
+  // 3. Re-approach at half speed for precision
+  while (digitalRead(endstop_pin[axis]) == HIGH)
+    step_single(axis, -1);
+  // 4. Zero machine coordinate
+  position_mm[axis] = 0.0f;
+}
+```
+
+## What to Document
+
+- Positioning accuracy test: 10× repeat move to same coordinate, measure with digital calipers
+- Maximum feedrate before step loss (target > 1000mm/min)
+- Acceleration profile plot (speed vs time for a 100mm move)
+- Plot quality comparison: low vs high microstep setting (1/1, 1/8, 1/16)
+
+## Submission Talking Point
+
+'I implemented a G-code CNC motion controller from scratch — including a trapezoidal acceleration profile, coordinate system management, and precision homing — without using any external motion library.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&q=80" alt="CNC Plotter" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Control / Automation</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-006</div>
+      <div class="card-title">2-Axis CNC Pen Plotter — G-code Interpreter & Acceleration Profiles</div>
+      <div class="card-desc">NEMA 17 stepper CNC plotter with a custom G-code parser, trapezoidal acceleration ISR, endstop homing routine, and Python GUI sender — all without external motion libraries.</div>
+      <div class="card-tags"><span class="tag tag-hi">G-code</span><span class="tag">NEMA 17</span><span class="tag">A4988</span><span class="tag">Arduino</span><span class="tag">CNC</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 5–7 weeks · ~€55</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PROJECT H-007 ═══ -->
+  <div class="card" data-cat="iot automation"
+    data-id="H-007" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="4–6 weeks" data-cat-label="IoT / Embedded"
+    data-img="https://images.unsplash.com/photo-1605810230434-7631ac76ec81?w=800&q=80"
+    data-title="OTA-Capable Modbus RTU Gateway — Legacy Industrial Equipment to MQTT Cloud"
+    data-tags="ESP32,Modbus-RTU,RS485,MQTT,OTA,JSON,Industrial-Bridge"
+    data-content="## What You're Building
+
+A DIN-rail-mountable protocol gateway that reads data from legacy Modbus RTU industrial devices (PLCs, drives, meters) over RS-485 and publishes it to an MQTT broker over WiFi — bridging 30-year-old factory equipment to modern IoT dashboards. Supports Over-The-Air firmware update via a built-in web page.
+
+## Why It Impresses Factories
+
+Millions of Modbus RTU devices exist in factories worldwide. The ability to connect legacy equipment to modern monitoring systems without replacing hardware is a high-value skill. This project directly maps to Industry 4.0 retrofit roles.
+
+## Bill of Materials (~€18)
+
+| Component | Cost |
+|---|---|
+| ESP32 DevKit V1 | €4 |
+| MAX485 module (RS-485 transceiver) | €1.50 |
+| DIN rail enclosure | €6 |
+| 24V→5V buck converter (for DIN power) | €3 |
+| Terminal blocks | €1 |
+
+## Modbus RTU over RS-485
+
+```cpp
+#include <ModbusMaster.h>
+
+ModbusMaster node;
+
+void read_device(uint8_t slave_id, uint16_t reg_addr, uint8_t num_regs) {
+  node.begin(slave_id, Serial2); // RS-485 on Serial2
+  uint8_t result = node.readHoldingRegisters(reg_addr, num_regs);
+
+  if (result == node.ku8MBSuccess) {
+    for (int i = 0; i < num_regs; i++) {
+      register_cache[i] = node.getResponseBuffer(i);
+    }
+  } else {
+    log_error(slave_id, result);
+  }
+}
+```
+
+## MQTT Publish
+
+```cpp
+// Publish register map as JSON every 5 seconds
+void publish_device(uint8_t slave_id) {
+  StaticJsonDocument<512> doc;
+  doc["device_id"] = slave_id;
+  doc["ts"]        = time(nullptr);
+
+  JsonObject regs = doc.createNestedObject("registers");
+  for (auto& reg : device_config[slave_id].register_list) {
+    float value = scale_register(register_cache[reg.index], reg.scale, reg.offset);
+    regs[reg.name] = value;
+  }
+  char buf[512];
+  serializeJson(doc, buf);
+  mqtt_client.publish(topic, buf, false);
+}
+```
+
+## Configuration via Web UI
+
+The ESP32 serves a config page at `http://gateway.local` where you define:
+- List of Modbus slave IDs to poll
+- Register addresses and names for each device
+- Poll interval (1s – 60s)
+- MQTT broker address + credentials
+- OTA firmware update upload
+
+## OTA Firmware Update
+
+```cpp
+// One-line OTA update handler
+httpUpdater.setup(&server, "/update", "admin", "password1234");
+server.begin();
+// User uploads .bin via browser — no USB cable needed in the field
+```
+
+## What to Document
+
+- Configuration JSON schema with examples
+- Tested with at least 2 different Modbus devices (simulate with a Modbus slave simulator if no hardware)
+- Throughput test: maximum devices × registers without missing polls
+- OTA update demonstration with version number before/after
+
+## Submission Talking Point
+
+'I built a production-ready Modbus-to-MQTT gateway that connects legacy industrial equipment to modern cloud dashboards, with OTA update capability and a web configuration UI — exactly the type of Industry 4.0 retrofit tool factories need.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1605810230434-7631ac76ec81?w=800&q=80" alt="Industrial Gateway" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">IoT / Industrial</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-007</div>
+      <div class="card-title">Modbus RTU → MQTT Gateway with OTA Updates</div>
+      <div class="card-desc">DIN-rail ESP32 gateway that reads Modbus RTU registers from legacy industrial devices over RS-485 and publishes JSON telemetry to MQTT — with web-based config and OTA update.</div>
+      <div class="card-tags"><span class="tag tag-hi">Modbus RTU</span><span class="tag">RS-485</span><span class="tag">MQTT</span><span class="tag">OTA</span><span class="tag">Industry 4.0</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 4–6 weeks · ~€18</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-008 ═══ -->
+  <div class="card" data-cat="robotics control"
+    data-id="H-008" data-lvl="Production" data-lvl-class="lvl-prod"
+    data-duration="10–13 weeks" data-cat-label="Robotics"
+    data-img="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80"
+    data-title="Autonomous Line-Following Robot with PID & Obstacle Detection"
+    data-tags="STM32,IR-Array,Ultrasonic,PID,Differential-Drive,Encoders,State-Machine"
+    data-content="## What You're Building
+
+A differential-drive robot that follows a black line using a 5-channel IR reflectance sensor array with closed-loop PID control, detects obstacles with HC-SR04 ultrasonic, transitions to an avoidance state machine, and resumes line following automatically. Everything runs on STM32F103 (Blue Pill).
+
+## Why It Impresses
+
+Line followers are common but almost everyone uses bang-bang control. A PID line follower with quantified performance data (settling time, overshoot at corners, recovery from full-off-line) shows you understand the difference — and that you measured it.
+
+## Bill of Materials (~€24)
+
+| Component | Cost |
+|---|---|
+| STM32F103 Blue Pill | €3 |
+| TCRT5000 5-ch IR array (custom PCB or module) | €4 |
+| 2× N20 micro gearmotor 200RPM + encoder | €8 |
+| TB6612FNG dual motor driver | €2 |
+| HC-SR04 ultrasonic sensor | €1 |
+| 7.4V 1000mAh LiPo | €5 |
+| 3D-printed chassis | €2 |
+
+## PID Line Following
+
+```c
+// 5-sensor weighted position: -2, -1, 0, 1, 2
+float compute_line_position(uint16_t sensors[5]) {
+  float weighted = 0, total = 0;
+  for (int i = 0; i < 5; i++) {
+    weighted += sensors[i] * (i - 2);
+    total    += sensors[i];
+  }
+  return (total > 0) ? (weighted / total) : last_position;
+}
+
+// PID outputs differential speed correction
+float error      = compute_line_position(ir_readings);
+float correction = Kp*error + Ki*integral + Kd*(error - prev_error);
+Motor_SetSpeed(MOTOR_LEFT,  BASE_SPEED + correction);
+Motor_SetSpeed(MOTOR_RIGHT, BASE_SPEED - correction);
+```
+
+## State Machine (FreeRTOS)
+
+```
+FOLLOWING → (obstacle < 15cm) → STOPPING
+STOPPING  → (0.5s) → AVOIDING_LEFT
+AVOIDING_LEFT → (no line 1s) → AVOIDING_RIGHT
+AVOIDING_RIGHT → (line detected) → RECOVERING
+RECOVERING → (centered) → FOLLOWING
+```
+
+## Obstacle Avoidance
+
+```c
+// Non-blocking ultrasonic measurement via timer capture
+void HC_SR04_StartMeasure(void) {
+  GPIO_SetBits(TRIG_PORT, TRIG_PIN);
+  delay_us(10);
+  GPIO_ResetBits(TRIG_PORT, TRIG_PIN);
+  // TIM capture interrupt measures echo pulse width
+}
+
+float HC_SR04_GetDistance_cm(void) {
+  return (echo_duration_us / 2.0f) / 29.1f;
+}
+```
+
+## What to Document
+
+- PID tuning process: Kp sweep graph, final Kd effect on corner performance
+- Lap time vs Kp at a fixed track
+- State machine transition diagram with timing annotations
+- Video: slow corner, fast straight, obstacle encounter + recovery
+
+## Submission Talking Point
+
+'I implemented a PID-controlled line follower with a formal state machine for obstacle avoidance on STM32 using FreeRTOS — tuned and benchmarked with quantitative performance metrics, not just functional demo.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80" alt="Line Following Robot" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Robotics</span>
+      <span class="card-badge-lvl lvl-prod">Production-Grade</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-008</div>
+      <div class="card-title">PID Line Follower with Obstacle Avoidance State Machine</div>
+      <div class="card-desc">STM32 differential-drive robot with weighted 5-sensor PID line following, HC-SR04 obstacle detection, and a FreeRTOS state machine for avoidance and line re-acquisition.</div>
+      <div class="card-tags"><span class="tag tag-hi">PID</span><span class="tag">STM32</span><span class="tag">State Machine</span><span class="tag">FreeRTOS</span><span class="tag">Encoders</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 10–13 weeks · ~€24</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-009 ═══ -->
+  <div class="card" data-cat="iot safety automation"
+    data-id="H-009" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="5–7 weeks" data-cat-label="Safety / IoT"
+    data-img="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80"
+    data-title="Automated Chemical Storage Monitor — Temperature, Humidity & Gas with Safety Interlocks"
+    data-tags="ESP32,DHT22,MQ2,MQ7,OLED,Relay,MQTT,Safety-Interlock"
+    data-content="## What You're Building
+
+A wall-mounted monitoring unit for a chemical storage room that logs temperature, humidity, combustible gas (MQ-2), and CO (MQ-7). It drives a ventilation fan relay as a safety interlock when gas exceeds thresholds, displays live readings on a local OLED, and reports all data to an MQTT broker with retention. Alarm history is stored on SPIFFS for offline audit.
+
+## Why It Impresses
+
+Safety monitoring, interlock logic, and audit trail documentation are mandatory in chemical processing, pharmaceutical manufacturing, and lab environments. This project is directly applicable and shows you think about failure modes — not just normal operation.
+
+## Bill of Materials (~€22)
+
+| Component | Cost |
+|---|---|
+| ESP32 DevKit | €4 |
+| DHT22 temperature/humidity | €2 |
+| MQ-2 gas sensor | €2 |
+| MQ-7 CO sensor | €2 |
+| 128×64 OLED SSD1306 | €2 |
+| 5V relay module (ventilation control) | €1.50 |
+| Buzzer | €0.50 |
+| 3D-printed enclosure | €2 |
+
+## Sensor Reading & Interlock Logic
+
+```cpp
+void safety_monitor_task(void* pv) {
+  while (1) {
+    SensorData s = {
+      .temp_c      = dht22_read_temp(),
+      .humidity_pct= dht22_read_hum(),
+      .gas_raw     = analogRead(MQ2_PIN),
+      .co_raw      = analogRead(MQ7_PIN)
+    };
+
+    float gas_pct = map(s.gas_raw, MQ2_CLEAN_AIR, MQ2_ALARM_LEVEL, 0, 100);
+    float co_ppm  = map(s.co_raw, MQ7_CLEAN_AIR, MQ7_ALARM_LEVEL, 0, 50);
+
+    // Safety interlock — ventilation fan ON when gas > 20% LEL
+    if (gas_pct > 20.0f || co_ppm > 25.0f) {
+      relay_set(VENTILATION_FAN, ON);
+      buzzer_pattern(PATTERN_ALERT);
+      log_alarm_to_spiffs(s, "GAS_THRESHOLD_EXCEEDED");
+    } else {
+      relay_set(VENTILATION_FAN, OFF);
+    }
+
+    mqtt_publish(&s, gas_pct, co_ppm);
+    vTaskDelay(pdMS_TO_TICKS(2000));
+  }
+}
+```
+
+## Alarm Log (SPIFFS)
+
+```cpp
+// Append JSON record to /alarms.log on flash
+void log_alarm_to_spiffs(SensorData s, const char* reason) {
+  File f = SPIFFS.open("/alarms.log", FILE_APPEND);
+  StaticJsonDocument<128> doc;
+  doc["ts"]     = time(nullptr);
+  doc["reason"] = reason;
+  doc["temp"]   = s.temp_c;
+  doc["gas"]    = s.gas_raw;
+  serializeJson(doc, f);
+  f.println();
+  f.close();
+}
+// Accessible via HTTP GET /alarms — returns full log as JSON
+```
+
+## Sensor Warm-Up & Calibration
+
+Both MQ sensors require 24–48h burn-in and Rs/R0 calibration in clean air. Document this process — it demonstrates you know sensors are not plug-and-play.
+
+## What to Document
+
+- Sensor warm-up curve (raw ADC vs time for first 48h)
+- Rs/R0 calibration values and procedure
+- Interlock response time: gas threshold → relay ON (target < 2s)
+- Alarm log sample output
+- Failure mode analysis: what happens if WiFi drops, MQTT disconnects, or sensor fails
+
+## Submission Talking Point
+
+'I built a safety monitoring system with hardware interlocks and an audit trail — addressing not just normal operation but failure modes, sensor calibration, and offline alarm logging for regulatory compliance.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80" alt="Safety Monitor" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Safety / IoT</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-009</div>
+      <div class="card-title">Chemical Storage Monitor — Gas Detection & Safety Interlocks</div>
+      <div class="card-desc">ESP32 monitoring unit with MQ-2/MQ-7 gas sensors, DHT22, OLED display, ventilation relay interlock, SPIFFS alarm log, and MQTT telemetry — with full sensor calibration documentation.</div>
+      <div class="card-tags"><span class="tag tag-hi">Safety Interlock</span><span class="tag">MQ-2</span><span class="tag">ESP32</span><span class="tag">SPIFFS</span><span class="tag">MQTT</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 5–7 weeks · ~€22</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-010 ═══ -->
+  <div class="card" data-cat="control automation"
+    data-id="H-010" data-lvl="Production" data-lvl-class="lvl-prod"
+    data-duration="8–11 weeks" data-cat-label="Control / Power"
+    data-img="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&q=80"
+    data-title="DIY Solar MPPT Charge Controller — Buck Converter with Perturb & Observe"
+    data-tags="STM32,Buck-Converter,MPPT,Solar,P&O,ADC,PWM,Power-Electronics"
+    data-content="## What You're Building
+
+A 10A solar charge controller implementing the Perturb & Observe MPPT algorithm on an STM32 driving a synchronous buck converter. The controller maximizes energy harvest from a 100W solar panel into a 12V lead-acid or LiFePO4 battery. Real power, voltage, and current are measured and displayed.
+
+## Why It Impresses R&D Companies
+
+Power electronics, energy harvesting, and embedded control are top-three skills in renewable energy R&D. This project demonstrates analog signal conditioning, PWM-controlled switching converters, real-time control algorithms, and energy measurement — all from scratch.
+
+## Bill of Materials (~€35)
+
+| Component | Cost |
+|---|---|
+| STM32F103 Blue Pill | €3 |
+| IRFZ44N MOSFETs ×2 (synchronous buck) | €2 |
+| IR2104 gate driver | €2 |
+| 47μH 15A power inductor | €4 |
+| 1000μF 50V electrolytic ×2 | €2 |
+| INA226 power monitor (I2C) | €3 |
+| 100W 18V solar panel | local |
+| 12V 20Ah lead-acid battery | local |
+
+## P&O MPPT Algorithm
+
+```c
+// Runs every 100ms — adjusts PWM duty to track maximum power point
+float prev_power = 0, prev_voltage = 0;
+
+void mppt_step(void) {
+  float Vpv = ina226_read_voltage(PANEL_INA);
+  float Ipv = ina226_read_current(PANEL_INA);
+  float Ppv = Vpv * Ipv;
+
+  float dP = Ppv - prev_power;
+  float dV = Vpv - prev_voltage;
+
+  if (dP != 0) {
+    if (dP > 0) {
+      // Power increased — continue in same direction
+      duty_cycle += (dV > 0) ? +DELTA_DUTY : -DELTA_DUTY;
+    } else {
+      // Power decreased — reverse direction
+      duty_cycle += (dV > 0) ? -DELTA_DUTY : +DELTA_DUTY;
+    }
+  }
+  duty_cycle = constrain(duty_cycle, DUTY_MIN, DUTY_MAX);
+  TIM_SetCompare(PWM_TIMER, duty_cycle);
+
+  prev_power   = Ppv;
+  prev_voltage = Vpv;
+}
+```
+
+## Synchronous Buck Converter Control
+
+```c
+// Complementary PWM with dead-time to prevent shoot-through
+// High-side: TIM1 CH1, Low-side: TIM1 CH1N
+// Dead-time: 100ns minimum (IR2104 propagation)
+TIM_OC_InitTypeDef oc = {
+  .OCMode       = TIM_OCMODE_PWM1,
+  .Pulse        = duty_cycle,
+  .OCPolarity   = TIM_OCPOLARITY_HIGH,
+  .OCNPolarity  = TIM_OCNPOLARITY_HIGH,
+  .DeadTime     = 10  // 100ns at 100MHz timer clock
+};
+```
+
+## Battery Charge States
+
+```c
+// Simple 3-stage charging: Bulk → Absorption → Float
+typedef enum { BULK, ABSORPTION, FLOAT } ChargeState;
+
+ChargeState get_charge_state(float vbatt) {
+  if (vbatt < ABSORPTION_VOLTAGE)  return BULK;
+  if (vbatt < FLOAT_VOLTAGE)       return ABSORPTION;
+  return FLOAT;
+}
+```
+
+## What to Document
+
+- MPPT efficiency comparison: P&O vs fixed duty cycle at 3 different irradiance levels
+- Charge curve graph over full day (voltage, current, power, SoC)
+- Dead-time oscilloscope capture (prove no shoot-through)
+- Power conversion efficiency measurement (Pin vs Pout)
+
+## Submission Talking Point
+
+'I designed and built a solar MPPT charge controller with a synchronous buck converter and Perturb & Observe algorithm from scratch — measured tracking efficiency against theoretical panel characteristics and documented the full charging cycle.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&q=80" alt="Solar MPPT" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Control / Power</span>
+      <span class="card-badge-lvl lvl-prod">Production-Grade</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-010</div>
+      <div class="card-title">Solar MPPT Charge Controller — Buck Converter & Perturb & Observe</div>
+      <div class="card-desc">STM32 synchronous buck converter with P&O MPPT algorithm, INA226 power monitoring, 3-stage battery charging (Bulk/Absorption/Float), and full efficiency measurement documentation.</div>
+      <div class="card-tags"><span class="tag tag-hi">MPPT</span><span class="tag">Buck Converter</span><span class="tag">STM32</span><span class="tag">Power Electronics</span><span class="tag">Solar</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 8–11 weeks · ~€35</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PROJECT H-011 ═══ -->
+  <div class="card" data-cat="robotics vision"
+    data-id="H-011" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="6–8 weeks" data-cat-label="Vision / Robotics"
+    data-img="https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&q=80"
+    data-title="OpenCV Hand Gesture Controlled Robot — No Glove, No Marker"
+    data-tags="Raspberry-Pi,OpenCV,MediaPipe,WebSocket,Arduino,DC-Motors,HCI"
+    data-content="## What You're Building
+
+A differential-drive robot controlled by bare-hand gestures using a laptop webcam and MediaPipe Hands. A Python script on the laptop processes gestures in real time and sends velocity commands over WebSocket to an ESP32 on the robot. No markers, no gloves — raw landmark-based gesture recognition.
+
+## Why It Impresses
+
+Human-robot interaction and gesture interfaces are growing in collaborative robotics and accessibility technology. This project shows computer vision pipelines, real-time control latency management, and wireless command architecture — plus it looks spectacular in a demo.
+
+## Bill of Materials (~€30)
+
+| Component | Cost |
+|---|---|
+| ESP32 DevKit | €4 |
+| 2× N20 gearmotor + TB6612FNG | €6 |
+| Laptop webcam (existing) | — |
+| 7.4V LiPo | €5 |
+| 3D-printed chassis | €3 |
+
+## Gesture → Command Mapping
+
+```python
+import mediapipe as mp
+import cv2
+
+mp_hands = mp.solutions.hands
+hands    = mp_hands.Hands(max_num_hands=1, min_detection_confidence=0.75)
+
+def classify_gesture(landmarks):
+    # Finger extension: tip landmark Y < pip landmark Y = extended
+    fingers = [
+        landmarks[8].y  < landmarks[6].y,   # index
+        landmarks[12].y < landmarks[10].y,   # middle
+        landmarks[16].y < landmarks[14].y,   # ring
+        landmarks[20].y < landmarks[18].y,   # pinky
+        landmarks[4].x  > landmarks[3].x,    # thumb (mirrored)
+    ]
+    count = sum(fingers)
+
+    if count == 5:   return 'FORWARD'
+    if count == 0:   return 'STOP'
+    if fingers[0] and not any(fingers[1:]):  return 'LEFT'
+    if fingers[4] and not any(fingers[:4]):  return 'RIGHT'
+    if fingers[1] and fingers[2] and count==2: return 'BACKWARD'
+    return 'STOP'
+```
+
+## WebSocket Command to ESP32
+
+```python
+import asyncio, websockets, json
+
+async def send_command(gesture):
+    cmd = {'gesture': gesture, 'ts': time.time()}
+    async with websockets.connect('ws://192.168.4.1:81') as ws:
+        await ws.send(json.dumps(cmd))
+```
+
+## ESP32 Robot Receiver
+
+```cpp
+#include <WebSocketsServer.h>
+WebSocketsServer ws(81);
+
+void onMessage(uint8_t num, WStype_t type, uint8_t* payload, size_t len) {
+  String gesture = extract_gesture((char*)payload);
+  if      (gesture == "FORWARD")  drive(200,  200);
+  else if (gesture == "BACKWARD") drive(-200, -200);
+  else if (gesture == "LEFT")     drive(-150,  150);
+  else if (gesture == "RIGHT")    drive( 150, -150);
+  else                            drive(0, 0);
+}
+```
+
+## Latency Management
+
+Cap gesture update rate to 20Hz (50ms) — faster makes the robot jerky. Add a watchdog: if no command received in 300ms, auto-STOP for safety.
+
+## What to Document
+
+- Gesture recognition accuracy: 5×20 trials per gesture → confusion matrix
+- Command latency measurement (gesture change → robot response)
+- Lighting robustness test: bright, dim, backlit
+- False trigger analysis (similar gestures misclassified)">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&q=80" alt="Gesture Robot" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Vision / Robotics</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-011</div>
+      <div class="card-title">Hand Gesture Controlled Robot — MediaPipe, No Markers</div>
+      <div class="card-desc">MediaPipe Hands landmark gesture recognition on laptop sends velocity commands over WebSocket to ESP32 robot. No gloves, no markers — pure computer vision HRI.</div>
+      <div class="card-tags"><span class="tag tag-hi">MediaPipe</span><span class="tag">OpenCV</span><span class="tag">WebSocket</span><span class="tag">ESP32</span><span class="tag">HRI</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 6–8 weeks · ~€30</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-012 ═══ -->
+  <div class="card" data-cat="iot automation"
+    data-id="H-012" data-lvl="Submit-Ready" data-lvl-class="lvl-submit"
+    data-duration="4–6 weeks" data-cat-label="IoT / Automation"
+    data-img="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80"
+    data-title="Smart Conveyor Speed Synchroniser — Multi-Motor Closed-Loop Tension Control"
+    data-tags="Arduino,Encoder,PID,Multi-Motor,PWM,Tension-Control,Industrial"
+    data-content="## What You're Building
+
+A tabletop conveyor system with two independently driven belt sections whose speeds must be synchronised to maintain constant belt tension. A master/follower PID architecture reads encoder velocities from both motors and adjusts the follower PWM to track the master speed — simulating a real industrial conveyor tension control problem.
+
+## Why It Impresses Factories
+
+Belt tension control and multi-axis synchronisation are fundamental in packaging, textile, paper, and food processing machinery. This exact problem appears in every conveyor system. Building it at home and understanding it mechanically and algorithmically makes you stand out.
+
+## Bill of Materials (~€28)
+
+| Component | Cost |
+|---|---|
+| Arduino Mega 2560 | €8 |
+| 2× JGA25-370 DC motor + encoder | €10 |
+| L298N ×2 (or single BTS7960) | €3 |
+| Tension sensing: spring + potentiometer | €2 |
+| TFT 1.8-inch display (ST7735) | €3 |
+
+## Master/Follower Velocity Sync PID
+
+```cpp
+// Master runs at setpoint RPM (potentiometer input)
+// Follower PID tracks master velocity
+
+float master_rpm   = encoder_get_rpm(MOTOR_MASTER);
+float follower_rpm = encoder_get_rpm(MOTOR_FOLLOWER);
+
+// Error: follower should match master
+float vel_error = master_rpm - follower_rpm;
+float correction = PID_Compute(&sync_pid, vel_error);
+
+int follower_pwm = base_pwm + (int)correction;
+follower_pwm = constrain(follower_pwm, 0, 255);
+analogWrite(FOLLOWER_PWM_PIN, follower_pwm);
+```
+
+## Tension Feedback Override
+
+```cpp
+// If belt tension (spring sensor) exceeds limit, slow the master
+float tension = analogRead(TENSION_POT) / 1023.0f;
+
+if (tension > TENSION_HIGH_LIMIT) {
+  master_speed_setpoint -= 5;  // reduce master setpoint
+} else if (tension < TENSION_LOW_LIMIT && master_speed_setpoint < MAX_SPEED) {
+  master_speed_setpoint += 2;
+}
+```
+
+## Display (ST7735 TFT)
+
+Live readout of master RPM, follower RPM, sync error, and tension bar graph. Makes it immediately readable in a demo.
+
+## What to Document
+
+- Step response: master speed change → follower tracking graph
+- Steady-state sync error at 50/100/150 RPM
+- Tension sensor calibration curve
+- What happens without the sync PID (video showing belt slack/snap)">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80" alt="Conveyor Control" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Automation</span>
+      <span class="card-badge-lvl lvl-submit">Submit-Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-012</div>
+      <div class="card-title">Conveyor Speed Synchroniser — Multi-Motor PID Tension Control</div>
+      <div class="card-desc">Two-belt conveyor with master/follower encoder-based velocity sync PID and spring tension override — simulating a real industrial conveyor synchronisation problem on a tabletop.</div>
+      <div class="card-tags"><span class="tag tag-hi">PID Sync</span><span class="tag">Encoders</span><span class="tag">Arduino</span><span class="tag">Tension Control</span><span class="tag">Industrial</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 4–6 weeks · ~€28</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-013 ═══ -->
+  <div class="card" data-cat="iot automation safety"
+    data-id="H-013" data-lvl="Production" data-lvl-class="lvl-prod"
+    data-duration="7–9 weeks" data-cat-label="Automation / Safety"
+    data-img="https://images.unsplash.com/photo-1567789884554-0b844b597180?w=800&q=80"
+    data-title="Automated Liquid Dispensing System — Precision Volume Control with Load Cell"
+    data-tags="Arduino,HX711,Load-Cell,Solenoid-Valve,PID,Peristaltic-Pump,Calibration"
+    data-content="## What You're Building
+
+A precision liquid dispensing machine that fills containers to a target weight using a peristaltic pump, solenoid valve, and HX711 load cell amplifier. A closed-loop PID controller reduces pump speed as target weight is approached (slow fill at end) to avoid overshoot. Dispensing accuracy target: ±1g.
+
+## Why It Impresses
+
+Precision dosing and dispensing appears in pharmaceutical manufacturing, chemical mixing, food production, and laboratory automation. This project demonstrates analog sensor calibration, closed-loop liquid control, and the engineering challenge of reducing overshoot in a system with dead time.
+
+## Bill of Materials (~€35)
+
+| Component | Cost |
+|---|---|
+| Arduino Uno R3 | €3 |
+| HX711 load cell amplifier | €2 |
+| 1kg load cell (bar type) | €4 |
+| 12V peristaltic pump | €9 |
+| 12V solenoid valve (normally closed) | €5 |
+| L298N (pump speed control via PWM) | €1.50 |
+| 4×20 LCD + I2C backpack | €4 |
+
+## Closed-Loop Fill PID
+
+```cpp
+float target_g    = 250.0f;
+float tolerance_g = 1.0f;
+float fill_speed  = 0;
+
+void dispense_task() {
+  float current_g = hx711_read_grams();
+  float error     = target_g - current_g;
+
+  if (error <= 0) {
+    pump_stop();
+    valve_close();
+    return;
+  }
+
+  // Slow-approach: full speed until 90% filled, then PID
+  if (error > target_g * 0.10f) {
+    pump_set_speed(PUMP_FULL_SPEED);
+  } else {
+    // PID controls speed in final 10% — reduces overshoot
+    fill_speed = PID_Compute(&fill_pid, error);
+    pump_set_speed(constrain(fill_speed, PUMP_MIN, PUMP_MAX));
+  }
+}
+```
+
+## Load Cell Calibration Procedure
+
+```cpp
+// Two-point calibration: empty + known weight
+void calibrate_load_cell() {
+  Serial.println("Remove all weight. Press Enter.");
+  while (!Serial.available());
+  float zero_offset = hx711_raw_average(20);
+
+  Serial.println("Place 200g calibration weight. Press Enter.");
+  while (!Serial.available());
+  float reading_with_weight = hx711_raw_average(20);
+
+  calibration_factor = 200.0f / (reading_with_weight - zero_offset);
+  EEPROM.put(EEPROM_CALIB_ADDR, calibration_factor);
+}
+```
+
+## Dead Time Compensation
+
+The system has ~150ms dead time from pump PWM change to weight change at the sensor. Reduce integral gain to avoid integral windup during dead time. Document this — it shows understanding of real-world control challenges.
+
+## What to Document
+
+- Calibration certificate: 10 fills at each of 3 target weights (100g, 250g, 500g)
+- Accuracy table: mean error, standard deviation, Cpk
+- Overshoot comparison: full-speed fill vs slow-approach PID
+- Dead-time identification: step change in pump → weight response delay measurement">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1567789884554-0b844b597180?w=800&q=80" alt="Liquid Dispensing" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Automation / Safety</span>
+      <span class="card-badge-lvl lvl-prod">Production-Grade</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-013</div>
+      <div class="card-title">Precision Liquid Dispensing — Load Cell Closed-Loop Fill Control</div>
+      <div class="card-desc">Peristaltic pump liquid dispenser with HX711 load cell, slow-approach PID for the final 10% fill, dead-time compensation analysis, and ±1g accuracy target with calibration certificate.</div>
+      <div class="card-tags"><span class="tag tag-hi">Load Cell</span><span class="tag">PID</span><span class="tag">HX711</span><span class="tag">Peristaltic</span><span class="tag">Precision</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 7–9 weeks · ~€35</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-014 ═══ -->
+  <div class="card" data-cat="robotics control"
+    data-id="H-014" data-lvl="Production" data-lvl-class="lvl-prod"
+    data-duration="9–12 weeks" data-cat-label="Robotics / Embedded"
+    data-img="https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?w=800&q=80"
+    data-title="Mini Delta Robot — Parallel Kinematics & High-Speed Pick Sequence"
+    data-tags="STM32,Delta-Robot,Parallel-Kinematics,Servo,Trajectory,3D-Print"
+    data-content="## What You're Building
+
+A 3D-printed Delta parallel robot with three arms driven by MG996R servos and an STM32 computing inverse kinematics for the delta geometry. The robot executes a high-speed pick-place sequence between two fixed positions, achieving cycle times under 2 seconds. A Python GUI programs target positions and pick sequences.
+
+## Why It Impresses
+
+Delta robots are the workhorses of high-speed packaging and pick-and-place manufacturing. Parallel kinematics IK is significantly harder than serial arm IK and demonstrates mathematical depth. Building one at home and demonstrating sub-2-second cycle times is a strong signal.
+
+## Bill of Materials (~€42)
+
+| Component | Cost |
+|---|---|
+| STM32F103 Blue Pill | €3 |
+| 3× MG996R digital servos | €9 |
+| PCA9685 PWM driver | €3 |
+| 5V 6A power supply | €7 |
+| ~250g PLA for delta arms + base | €4 |
+| M3 ball joints (12× for rod ends) | €6 |
+| Carbon fibre rods 4mm (6×) | €5 |
+
+## Delta Inverse Kinematics
+
+```cpp
+// For each of 3 arms, compute servo angle from end-effector XYZ
+bool delta_ik(float x, float y, float z, float angles[3]) {
+  const float e  = 40.0f;  // end effector triangle side
+  const float f  = 100.0f; // base triangle side
+  const float re = 200.0f; // forearm length
+  const float rf = 80.0f;  // bicep length
+
+  // Solve for each arm (rotated 120° apart)
+  for (int i = 0; i < 3; i++) {
+    float cos_a = cosf(i * 2*M_PI/3);
+    float sin_a = sinf(i * 2*M_PI/3);
+
+    float x1 = x*cos_a + y*sin_a;
+    float y1 = -x*sin_a + y*cos_a + (f - e) * 0.5f * tan30;
+
+    float d = sqrtf(x1*x1 + z*z);
+    float psi = atan2f(z, x1);
+    float D = (d*d + rf*rf - re*re) / (2*d*rf);
+
+    if (fabsf(D) > 1.0f) return false; // out of workspace
+
+    angles[i] = degrees(psi - acosf(D));
+  }
+  return true;
+}
+```
+
+## Smooth Trajectory Between Positions
+
+```cpp
+// Cubic interpolation for smooth servo motion
+void move_smooth(float x0,float y0,float z0,
+                 float x1,float y1,float z1, int steps_ms) {
+  for (int i = 0; i <= 100; i++) {
+    float t    = i / 100.0f;
+    float ease = t*t*(3 - 2*t); // smoothstep
+
+    float xt = x0 + (x1-x0)*ease;
+    float yt = y0 + (y1-y0)*ease;
+    float zt = z0 + (z1-z0)*ease;
+
+    float angles[3];
+    if (delta_ik(xt, yt, zt, angles))
+      set_servo_angles(angles);
+
+    delay(steps_ms / 100);
+  }
+}
+```
+
+## What to Document
+
+- Workspace visualisation (reachable volume map in 3D)
+- Cycle time measurement: 50 consecutive pick-place cycles
+- Repeatability test: 20 returns to the same target, measure end-effector position scatter
+- Singularity demonstration: what positions cause the IK to fail and why
+
+## Submission Talking Point
+
+'I implemented delta parallel robot kinematics from scratch — including workspace analysis, singularity mapping, and smooth trajectory generation — achieving sub-2-second pick cycles.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?w=800&q=80" alt="Delta Robot" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Robotics</span>
+      <span class="card-badge-lvl lvl-prod">Production-Grade</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-014</div>
+      <div class="card-title">Mini Delta Robot — Parallel Kinematics & High-Speed Pick Sequence</div>
+      <div class="card-desc">3D-printed delta robot with analytical parallel kinematics on STM32, cubic trajectory interpolation between pick positions, workspace mapping, and sub-2-second cycle time demonstration.</div>
+      <div class="card-tags"><span class="tag tag-hi">Delta Robot</span><span class="tag">Parallel IK</span><span class="tag">STM32</span><span class="tag">3D Print</span><span class="tag">Trajectory</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 9–12 weeks · ~€42</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ PROJECT H-015 ═══ -->
+  <div class="card" data-cat="iot automation safety"
+    data-id="H-015" data-lvl="Production" data-lvl-class="lvl-prod"
+    data-duration="8–10 weeks" data-cat-label="Automation / IIoT"
+    data-img="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=800&q=80"
+    data-title="Digital Twin Testbed — Physical Conveyor Mirror in Real-Time 3D Dashboard"
+    data-tags="ESP32,MQTT,Node-RED,Three.js,Digital-Twin,OPC-UA,IIoT"
+    data-content="## What You're Building
+
+A physical tabletop conveyor with sensors (motor encoder, photoelectric counters, proximity sensor, temperature) that mirrors its live state into a browser-based 3D digital twin rendered in Three.js. The twin updates in under 200ms and allows sending setpoint commands back to the physical hardware — bidirectional synchronisation.
+
+## Why It Impresses R&D Companies
+
+Digital twins are the single hottest concept in Industry 4.0 and smart factory R&D. Every major manufacturer — Siemens, ABB, Bosch, Schneider — is investing heavily. Being able to say 'I built a working digital twin, bidirectional, with real hardware' in a junior interview is genuinely rare and memorable.
+
+## Bill of Materials (~€40)
+
+| Component | Cost |
+|---|---|
+| ESP32 DevKit | €4 |
+| N20 DC motor + encoder | €5 |
+| Photoelectric counter sensor | €4 |
+| DS18B20 temperature sensor | €2 |
+| 12V conveyor belt (DIY or toy) | €10 |
+| Raspberry Pi 3B (Node-RED + web server) | owned |
+
+## ESP32 Telemetry over MQTT
+
+```cpp
+// Publish full conveyor state every 200ms
+void publish_state() {
+  StaticJsonDocument<256> doc;
+  doc["ts"]           = millis();
+  doc["belt_speed"]   = encoder_get_rpm();
+  doc["part_count"]   = photoelectric_counter;
+  doc["motor_temp_c"] = ds18b20_read();
+  doc["belt_running"] = belt_is_running;
+  doc["fault"]        = fault_code;
+
+  char buf[256];
+  serializeJson(doc, buf);
+  mqtt.publish("conveyor/state", buf);
+}
+
+// Subscribe to commands from dashboard
+void on_command(char* topic, byte* payload, unsigned int len) {
+  // {"cmd": "SET_SPEED", "value": 80}
+  float speed = extract_value(payload, "value");
+  belt_set_speed(speed);
+}
+```
+
+## Node-RED Flow
+
+`MQTT In (conveyor/state)` → `JSON Parse` → `WebSocket Out (broadcast to browser)`
+
+The browser Three.js scene subscribes to the WebSocket and updates belt animation speed, part position, and temperature colour in real time.
+
+## Three.js Digital Twin (key snippet)
+
+```javascript
+// Update belt animation speed from live MQTT data
+socket.onmessage = (event) => {
+  const state = JSON.parse(event.data);
+
+  // Scale belt texture scroll speed to real RPM
+  beltMaterial.map.offset.y += state.belt_speed * 0.0001;
+
+  // Update part counter display
+  partCountText.innerText = `Parts: ${state.part_count}`;
+
+  // Temperature colour on motor mesh
+  const hue = mapRange(state.motor_temp_c, 20, 80, 0.67, 0.0); // blue→red
+  motorMesh.material.color.setHSL(hue, 1.0, 0.5);
+};
+```
+
+## Bidirectional Command from Dashboard
+
+A slider in the browser sends a speed setpoint back through Node-RED → MQTT → ESP32. The physical belt speed changes; the twin confirms by updating its own animation.
+
+## What to Document
+
+- Latency measurement: physical state change → twin update (target < 200ms)
+- State synchronisation accuracy: twin belt speed vs physical encoder reading
+- Fault injection: stop belt → twin shows fault state immediately
+- Architecture diagram: Physical → ESP32 → MQTT → Node-RED → WebSocket → Three.js
+- Video: side-by-side physical conveyor + browser twin running together
+
+## Submission Talking Point
+
+'I built a bidirectional digital twin connecting physical sensor data through MQTT, Node-RED, and WebSocket to a live Three.js 3D model — demonstrating the complete IIoT stack from sensor to visualisation to command.'">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=800&q=80" alt="Digital Twin" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-badge-cat">Automation / IIoT</span>
+      <span class="card-badge-lvl lvl-prod">Production-Grade</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">H-015</div>
+      <div class="card-title">Digital Twin Testbed — Physical Conveyor Mirrored in Real-Time 3D</div>
+      <div class="card-desc">Tabletop conveyor with ESP32 telemetry mirrored bidirectionally into a Three.js browser digital twin via MQTT and Node-RED — full IIoT stack from sensor to 3D visualization.</div>
+      <div class="card-tags"><span class="tag tag-hi">Digital Twin</span><span class="tag">MQTT</span><span class="tag">Three.js</span><span class="tag">Node-RED</span><span class="tag">IIoT</span></div>
+      <div class="card-footer"><span class="card-meta">⏱ 8–10 weeks · ~€40</span><span class="card-open">→ View Details</span></div>
+    </div>
+  </div>
+
+</div><!-- end grid -->
+
+<!-- ── MODAL ── -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <img id="mImg" class="modal-img" src="" alt=""/>
+    <div class="modal-img-overlay"></div>
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-inner">
+      <div class="modal-top">
+        <span class="modal-id" id="mId"></span>
+        <span class="modal-lvl" id="mLvl"></span>
+        <span class="modal-duration" id="mDur"></span>
+      </div>
+      <div class="modal-title" id="mTitle"></div>
+      <div class="modal-tags" id="mTags"></div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function md(t){
+    return t
+      .replace(/```(\w*)\n([\s\S]*?)```/g,(_,l,c)=>`<pre><code>${c.replace(/</g,'&lt;').replace(/>/g,'&gt;').trimEnd()}</code></pre>`)
+      .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+      .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/`([^`\n]+)`/g,'<code>$1</code>')
+      .replace(/^[-•] (.+)$/gm,'<li>$1</li>')
+      .replace(/(<li>.*<\/li>\n?)+/g,s=>`<ul>${s}</ul>`)
+      .replace(/^\|(.+)\|$/gm,row=>{
+        if(/^[\|\s\-:]+$/.test(row))return'';
+        const cells=row.split('|').filter(c=>c.trim()).map(c=>`<td>${c.trim()}</td>`).join('');
+        return`<tr>${cells}</tr>`;
+      })
+      .replace(/(<tr>[\s\S]*?<\/tr>)+/g,s=>`<table>${s}</table>`)
+      .split(/\n{2,}/)
+      .map(b=>{
+        b=b.trim();
+        if(!b)return'';
+        if(/^<(h[23]|pre|ul|table)/.test(b))return b;
+        return`<p>${b.replace(/\n/g,' ')}</p>`;
+      }).join('\n');
+  }
+
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      const tags=(card.dataset.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+      document.getElementById('mImg').src   = card.dataset.img||'';
+      document.getElementById('mId').textContent    = card.dataset.id;
+      document.getElementById('mTitle').textContent = card.dataset.title;
+      document.getElementById('mDur').textContent   = '⏱ ' + (card.dataset.duration||'');
+
+      const lvlEl = document.getElementById('mLvl');
+      lvlEl.textContent = card.dataset.lvl;
+      lvlEl.className   = 'modal-lvl ' + (card.dataset.lvlClass||'lvl-submit');
+
+      document.getElementById('mTags').innerHTML =
+        tags.map((t,i)=>`<span class="tag ${i===0?'tag-hi':''}">${t}</span>`).join('');
+      document.getElementById('mBody').innerHTML = md(card.dataset.content||'');
+
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.getElementById('modalBox').scrollTop=0;
+    });
+  });
+
+  function close(){document.getElementById('modalBackdrop').classList.remove('open');}
+  document.getElementById('modalClose').addEventListener('click',close);
+  document.getElementById('modalBackdrop').addEventListener('click',e=>{
+    if(e.target===document.getElementById('modalBackdrop'))close();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+
+  // filters
+  document.querySelectorAll('.fbtn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const f=btn.dataset.filter;
+      document.querySelectorAll('.card').forEach(c=>{
+        c.style.display=(f==='all'||c.dataset.cat.includes(f))?'':'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

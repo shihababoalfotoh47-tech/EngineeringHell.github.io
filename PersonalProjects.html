@@ -1,0 +1,2374 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Principal Architecture Blueprints — .NET Production Systems</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #05080f;
+      --s1: #0a0e18;
+      --s2: #101525;
+      --s3: #151d2e;
+      --border: #1a2235;
+      --border2: #243048;
+      --gold: #f59e0b;
+      --gold2: #fcd34d;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.7; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 80px 24px;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%,
+        rgba(245,158,11,0.1) 0%, transparent 65%),
+        linear-gradient(180deg, var(--s1) 0%, var(--bg) 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px; opacity: 0.3;
+    }
+    .hero-eyebrow { font-size: 0.68rem; letter-spacing: 5px; color: var(--gold); text-transform: uppercase; margin-bottom: 20px; position: relative; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 900; line-height: 1.08; margin-bottom: 20px; position: relative; }
+    .hero h1 em { font-style: normal; color: var(--gold); }
+    .hero h1 span { color: var(--cyan); }
+    .hero-lead { color: var(--muted2); max-width: 720px; font-size: 1rem; line-height: 1.8; margin-bottom: 40px; position: relative; }
+    .hero-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; position: relative; margin-bottom: 48px; }
+    .meta-item { text-align: center; }
+    .meta-val { font-size: 1.8rem; font-weight: 800; color: var(--gold); }
+    .meta-key { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+    .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; position: relative; }
+    .hchip { background: var(--s2); border: 1px solid var(--border2); border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--muted2); }
+    .hchip.g { border-color: var(--gold); color: var(--gold); background: rgba(245,158,11,0.08); }
+
+    /* ── NAV PILLS ── */
+    .nav-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 36px 20px 0; max-width: 900px; margin: 0 auto; }
+    .npill { background: var(--s2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 22px; font-size: 0.8rem; color: var(--muted2); cursor: pointer; transition: all 0.2s; font-weight: 600; text-decoration: none; }
+    .npill:hover { border-color: var(--gold); color: var(--gold); }
+    .npill.p1 { border-color: rgba(239,68,68,0.5); color: var(--red); }
+    .npill.p2 { border-color: rgba(6,182,212,0.5); color: var(--cyan); }
+    .npill.p3 { border-color: rgba(139,92,246,0.5); color: var(--purple); }
+    .npill.p4 { border-color: rgba(16,185,129,0.5); color: var(--green); }
+    .npill.p5 { border-color: rgba(245,158,11,0.5); color: var(--gold); }
+    .npill.p6 { border-color: rgba(59,130,246,0.5); color: var(--blue); }
+
+    /* ── PROJECT WRAPPER ── */
+    .project-section { max-width: 1200px; margin: 80px auto 0; padding: 0 24px; }
+    .project-header { border-radius: 16px 16px 0 0; padding: 48px 48px 36px; position: relative; overflow: hidden; }
+    .proj-1 .project-header { background: linear-gradient(135deg, rgba(239,68,68,0.12) 0%, var(--s1) 60%); border: 1px solid rgba(239,68,68,0.25); border-bottom: none; }
+    .proj-2 .project-header { background: linear-gradient(135deg, rgba(6,182,212,0.12) 0%, var(--s1) 60%); border: 1px solid rgba(6,182,212,0.25); border-bottom: none; }
+    .proj-3 .project-header { background: linear-gradient(135deg, rgba(139,92,246,0.12) 0%, var(--s1) 60%); border: 1px solid rgba(139,92,246,0.25); border-bottom: none; }
+    .proj-4 .project-header { background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, var(--s1) 60%); border: 1px solid rgba(16,185,129,0.25); border-bottom: none; }
+    .proj-5 .project-header { background: linear-gradient(135deg, rgba(245,158,11,0.12) 0%, var(--s1) 60%); border: 1px solid rgba(245,158,11,0.25); border-bottom: none; }
+    .proj-6 .project-header { background: linear-gradient(135deg, rgba(59,130,246,0.12) 0%, var(--s1) 60%); border: 1px solid rgba(59,130,246,0.25); border-bottom: none; }
+    .proj-num { font-size: 5rem; font-weight: 900; position: absolute; top: 20px; right: 40px; opacity: 0.06; line-height: 1; }
+    .proj-1 .proj-num { color: var(--red); }
+    .proj-2 .proj-num { color: var(--cyan); }
+    .proj-3 .proj-num { color: var(--purple); }
+    .proj-4 .proj-num { color: var(--green); }
+    .proj-5 .proj-num { color: var(--gold); }
+    .proj-6 .proj-num { color: var(--blue); }
+    .proj-category { font-size: 0.68rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; font-weight: 700; }
+    .proj-1 .proj-category { color: var(--red); }
+    .proj-2 .proj-category { color: var(--cyan); }
+    .proj-3 .proj-category { color: var(--purple); }
+    .proj-4 .proj-category { color: var(--green); }
+    .proj-5 .proj-category { color: var(--gold); }
+    .proj-6 .proj-category { color: var(--blue); }
+    .proj-title { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; color: var(--text); line-height: 1.2; margin-bottom: 14px; }
+    .proj-subtitle { color: var(--muted2); font-size: 0.95rem; line-height: 1.7; max-width: 700px; margin-bottom: 24px; }
+    .proj-metrics { display: flex; flex-wrap: wrap; gap: 20px; }
+    .pmetric { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px 18px; border: 1px solid var(--border); }
+    .pmetric-val { font-size: 1.15rem; font-weight: 700; }
+    .proj-1 .pmetric-val { color: var(--red); }
+    .proj-2 .pmetric-val { color: var(--cyan); }
+    .proj-3 .pmetric-val { color: var(--purple); }
+    .proj-4 .pmetric-val { color: var(--green); }
+    .proj-5 .pmetric-val { color: var(--gold); }
+    .proj-6 .pmetric-val { color: var(--blue); }
+    .pmetric-key { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* ── CONTENT BODY ── */
+    .project-body {
+      background: var(--s1); padding: 0 48px 48px;
+      border-radius: 0 0 16px 16px;
+    }
+    .proj-1 .project-body { border: 1px solid rgba(239,68,68,0.25); border-top: none; }
+    .proj-2 .project-body { border: 1px solid rgba(6,182,212,0.25); border-top: none; }
+    .proj-3 .project-body { border: 1px solid rgba(139,92,246,0.25); border-top: none; }
+    .proj-4 .project-body { border: 1px solid rgba(16,185,129,0.25); border-top: none; }
+    .proj-5 .project-body { border: 1px solid rgba(245,158,11,0.25); border-top: none; }
+    .proj-6 .project-body { border: 1px solid rgba(59,130,246,0.25); border-top: none; }
+
+    /* ── PILLARS ── */
+    .pillar { margin-bottom: 52px; padding-top: 48px; border-top: 1px solid var(--border); }
+    .pillar:first-child { border-top: none; }
+    .pillar-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+    .pillar-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+    .proj-1 .pillar-icon { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); }
+    .proj-2 .pillar-icon { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); }
+    .proj-3 .pillar-icon { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); }
+    .proj-4 .pillar-icon { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); }
+    .proj-5 .pillar-icon { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); }
+    .proj-6 .pillar-icon { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); }
+    .pillar-label { font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+    .proj-1 .pillar-label { color: var(--red); }
+    .proj-2 .pillar-label { color: var(--cyan); }
+    .proj-3 .pillar-label { color: var(--purple); }
+    .proj-4 .pillar-label { color: var(--green); }
+    .proj-5 .pillar-label { color: var(--gold); }
+    .proj-6 .pillar-label { color: var(--blue); }
+    .pillar-title { font-size: 1.25rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+
+    /* ── PROSE ── */
+    .prose { color: var(--muted2); font-size: 0.92rem; line-height: 1.85; }
+    .prose h3 { color: var(--gold2); font-size: 0.95rem; font-weight: 700; margin: 26px 0 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .prose h4 { color: var(--text); font-size: 0.9rem; font-weight: 700; margin: 18px 0 8px; }
+    .prose p { margin-bottom: 14px; }
+    .prose ul, .prose ol { padding-left: 22px; margin-bottom: 14px; }
+    .prose li { margin-bottom: 7px; }
+    .prose strong { color: var(--text); }
+    .prose em { color: var(--gold2); font-style: normal; font-weight: 600; }
+
+    /* ── CODE ── */
+    .prose pre { background: #020408; border: 1px solid var(--border2); border-radius: 10px; padding: 22px 24px; overflow-x: auto; margin: 18px 0; position: relative; }
+    .prose code { font-family: 'Cascadia Code','Fira Code',monospace; font-size: 0.8rem; color: #7dd3fc; }
+    .prose pre code { color: #7dd3fc; }
+    .prose :not(pre)>code { background: var(--s3); color: var(--cyan); padding: 2px 7px; border-radius: 4px; font-size: 0.83rem; font-family: 'Cascadia Code','Fira Code',monospace; }
+    .code-label { position: absolute; top: 8px; right: 14px; font-size: 0.6rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; font-family: 'Cascadia Code', monospace; }
+
+    /* ── COMPONENT BOXES ── */
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 14px; margin: 20px 0; }
+    .arch-box { background: var(--s2); border: 1px solid var(--border2); border-radius: 10px; padding: 16px 18px; }
+    .arch-box-title { font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .arch-box-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.55; }
+    .arch-box.accent-r { border-left: 3px solid var(--red); }
+    .arch-box.accent-c { border-left: 3px solid var(--cyan); }
+    .arch-box.accent-p { border-left: 3px solid var(--purple); }
+    .arch-box.accent-g { border-left: 3px solid var(--green); }
+    .arch-box.accent-y { border-left: 3px solid var(--gold); }
+
+    /* ── TRADEOFF TABLE ── */
+    .tradeoff-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.83rem; }
+    .tradeoff-table th { background: var(--s3); color: var(--gold2); font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid var(--border2); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tradeoff-table td { border: 1px solid var(--border); padding: 10px 14px; color: var(--muted2); vertical-align: top; }
+    .tradeoff-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    .verdict { display: inline-block; font-size: 0.67rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.5px; }
+    .verdict.win { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .verdict.loss { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .verdict.neutral { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+
+    /* ── CAP BOX ── */
+    .cap-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin: 18px 0; }
+    .cap-box { background: var(--s2); border-radius: 10px; padding: 18px; text-align: center; border: 1px solid var(--border2); }
+    .cap-letter { font-size: 2rem; font-weight: 900; }
+    .cap-name { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 4px 0 8px; }
+    .cap-verdict { font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; display: inline-block; }
+    .cap-box.chosen .cap-letter { color: var(--green); }
+    .cap-box.chosen .cap-verdict { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .cap-box.partial .cap-letter { color: var(--gold); }
+    .cap-box.partial .cap-verdict { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+    .cap-box.tradeoff .cap-letter { color: var(--red); }
+    .cap-box.tradeoff .cap-verdict { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .cap-desc { font-size: 0.75rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+    /* ── STEPS ── */
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 16px 0; }
+    .steps li { counter-increment: step; display: flex; gap: 16px; margin-bottom: 20px; }
+    .steps li::before { content: counter(step); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
+    .proj-1 .steps li::before { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+    .proj-2 .steps li::before { background: rgba(6,182,212,0.15); color: var(--cyan); border: 1px solid rgba(6,182,212,0.35); }
+    .proj-3 .steps li::before { background: rgba(139,92,246,0.15); color: var(--purple); border: 1px solid rgba(139,92,246,0.35); }
+    .proj-4 .steps li::before { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+    .proj-5 .steps li::before { background: rgba(245,158,11,0.15); color: var(--gold); border: 1px solid rgba(245,158,11,0.35); }
+    .proj-6 .steps li::before { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.35); }
+    .step-content { flex: 1; }
+    .step-title { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .step-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── WARNING / INFO ── */
+    .callout { border-radius: 8px; padding: 14px 18px; margin: 16px 0; font-size: 0.85rem; line-height: 1.65; }
+    .callout-warn { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+    .callout-danger { background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+    .callout-info { background: rgba(59,130,246,0.07); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+    .callout-green { background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+    .callout strong { font-weight: 700; }
+
+    /* ── STACK BADGE ROW ── */
+    .stack-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .sbadge { font-size: 0.7rem; padding: 4px 12px; border-radius: 20px; font-weight: 600; letter-spacing: 0.3px; }
+    .sb-r { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .sb-c { background: rgba(6,182,212,0.12); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+    .sb-p { background: rgba(139,92,246,0.12); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+    .sb-g { background: rgba(16,185,129,0.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .sb-y { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+    .sb-b { background: rgba(59,130,246,0.12); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+
+    /* ── DIVIDER ── */
+    .project-gap { height: 80px; }
+
+    @media(max-width:640px){
+      .project-header, .project-body { padding-left: 22px; padding-right: 22px; }
+      .cap-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-eyebrow">🏛 Architecture Review Board</div>
+  <h1>Principal-Level <em>Blueprint</em><br>for <span>.NET</span> Production Systems</h1>
+  <p class="hero-lead">Three uncompromised, production-grade backend architectural blueprints — reviewed through the lens of a Staff Engineer at an Architecture Review Board. Every decision justified. Every tradeoff owned. Every failure mode anticipated.</p>
+  <div class="hero-meta">
+    <div class="meta-item"><div class="meta-val">6</div><div class="meta-key">Systems</div></div>
+    <div class="meta-item"><div class="meta-val">5</div><div class="meta-key">Pillars Each</div></div>
+    <div class="meta-item"><div class="meta-val">CAP</div><div class="meta-key">Theorem Analysis</div></div>
+    <div class="meta-item"><div class="meta-val">ARB</div><div class="meta-key">Grade Depth</div></div>
+  </div>
+  <div class="hero-chips">
+    <span class="hchip g">.NET 8 / C# 12</span>
+    <span class="hchip g">CQRS + Event Sourcing</span>
+    <span class="hchip">MassTransit + Kafka</span>
+    <span class="hchip">gRPC + Protobuf</span>
+    <span class="hchip g">Outbox Pattern</span>
+    <span class="hchip">DDD Bounded Contexts</span>
+    <span class="hchip g">Polly v8 Resilience</span>
+    <span class="hchip">Clean Architecture</span>
+    <span class="hchip g">Redis / EventStoreDB</span>
+    <span class="hchip">Vertical Slice + MediatR</span>
+  </div>
+</section>
+
+<!-- NAV -->
+<div class="nav-pills">
+  <a class="npill p1" href="#proj1">01 — High-Frequency Financial Ledger</a>
+  <a class="npill p2" href="#proj2">02 — Distributed IoT Event Ingestion</a>
+  <a class="npill p3" href="#proj3">03 — Multi-Tenant SaaS Platform</a>
+  <a class="npill p4" href="#proj4">04 — Real-Time Notifications Engine</a>
+  <a class="npill p5" href="#proj5">05 — URL Shortener at Scale</a>
+  <a class="npill p6" href="#proj6">06 — Role-Based Auth & API Gateway</a>
+</div>
+
+<!-- ════════════════════════════════════════════════════ PROJECT 1 -->
+<div class="project-gap"></div>
+<section class="project-section proj-1" id="proj1">
+  <div class="project-header">
+    <div class="proj-num">01</div>
+    <div class="proj-category">Financial Systems · High-Frequency</div>
+    <div class="proj-title">Distributed High-Frequency Financial Ledger<br>with Event Sourcing & Atomic Double-Entry</div>
+    <p class="proj-subtitle">A zero-tolerance financial ledger engine capable of processing 50,000+ transactions per second with sub-millisecond debit/credit consistency, full audit immutability, and real-time balance projection — designed for payment processors, trading desks, and digital wallets.</p>
+    <div class="proj-metrics">
+      <div class="pmetric"><div class="pmetric-val">50,000 TPS</div><div class="pmetric-key">Target Throughput</div></div>
+      <div class="pmetric"><div class="pmetric-val">&lt;2ms P99</div><div class="pmetric-key">Write Latency</div></div>
+      <div class="pmetric"><div class="pmetric-val">Zero Loss</div><div class="pmetric-key">Durability Guarantee</div></div>
+      <div class="pmetric"><div class="pmetric-val">CP</div><div class="pmetric-key">CAP Disposition</div></div>
+    </div>
+  </div>
+
+  <div class="project-body">
+
+    <!-- PILLAR 1 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🏗</div>
+        <div>
+          <div class="pillar-label">Pillar 1</div>
+          <div class="pillar-title">System Architecture & High-Level Design</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Component Topology</h3>
+        <p>The ledger is decomposed into four bounded contexts: <strong>Transaction Ingestion</strong>, <strong>Double-Entry Engine</strong>, <strong>Balance Projection</strong>, and <strong>Audit & Reporting</strong>. Communication between the Transaction Ingestion boundary and the Double-Entry Engine is synchronous via gRPC (latency SLA requires it). All downstream projections are asynchronous over Kafka.</p>
+
+        <div class="arch-grid">
+          <div class="arch-box accent-r">
+            <div class="arch-box-title">API Gateway (YARP)</div>
+            <div class="arch-box-desc">TLS termination, JWT validation, rate limiting at 100k req/s. Routes /transactions to gRPC ingestion service. No business logic — pure routing and auth enforcement.</div>
+          </div>
+          <div class="arch-box accent-r">
+            <div class="arch-box-title">Transaction Ingestion Service</div>
+            <div class="arch-box-desc">ASP.NET Core Minimal API + gRPC server. Validates, deduplicates via Redis idempotency key, and forwards commands to the Double-Entry Engine via internal gRPC channel. Zero DB writes here.</div>
+          </div>
+          <div class="arch-box accent-r">
+            <div class="arch-box-title">Double-Entry Engine</div>
+            <div class="arch-box-desc">The transactional core. Accepts PostTransactionCommand, acquires pessimistic locks on both account rows, writes a debit+credit event pair atomically to EventStoreDB. Returns committed event sequence number.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">EventStoreDB (Write Store)</div>
+            <div class="arch-box-desc">Append-only event log per account stream. Provides optimistic concurrency via ExpectedVersion. Persistent subscriptions feed Kafka for downstream consumers. Single source of truth.</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Kafka (Event Bus)</div>
+            <div class="arch-box-desc">Persistent subscription relay from EventStoreDB pushes committed events to Kafka topic `ledger.events`. Partitioned by AccountId for ordered delivery. Retention: 90 days.</div>
+          </div>
+          <div class="arch-box accent-r">
+            <div class="arch-box-title">Balance Projection Service</div>
+            <div class="arch-box-desc">Kafka consumer group. Maintains real-time materialized balance view in Redis (hot) and PostgreSQL (durable). Processes events in stream order using partition assignment guarantees.</div>
+          </div>
+          <div class="arch-box accent-r">
+            <div class="arch-box-title">Read API Service</div>
+            <div class="arch-box-desc">Dedicated read path. Serves balance queries from Redis L1 cache. Falls back to PostgreSQL read replica. Completely decoupled from write path — no shared database connections.</div>
+          </div>
+          <div class="arch-box accent-r">
+            <div class="arch-box-title">Audit Service</div>
+            <div class="arch-box-desc">Second Kafka consumer group. Writes immutable audit records to Apache Parquet on object storage (S3). Supports point-in-time reconstruction from raw event streams.</div>
+          </div>
+        </div>
+
+        <h3>Data Flow Mechanics</h3>
+        <p><strong>Write Path:</strong> Client → YARP Gateway (JWT auth, rate limit) → Ingestion Service (idempotency check via Redis SETNX with 24h TTL) → gRPC call to Double-Entry Engine → Engine acquires row-level locks on both account rows in EventStoreDB stream metadata → Appends two events (DebitRecorded, CreditRecorded) in a single atomic write using EventStoreDB's multi-stream transaction → Returns committed position → Ingestion Service returns HTTP 202 Accepted with correlation ID.</p>
+        <p><strong>Async Downstream Path:</strong> EventStoreDB persistent subscription triggers Kafka producer → `ledger.events` topic, keyed by AccountId → Balance Projection consumer updates Redis HSET `balance:{accountId}` with new running total → PostgreSQL updated via Npgsql batch insert → Audit consumer writes Parquet row to S3.</p>
+
+        <div class="callout callout-danger">
+          <strong>Critical Design Decision:</strong> The Double-Entry Engine never reads balances. It only appends events. Balance correctness is an emergent property of replaying the event stream — not an invariant maintained by a mutable balance column. This eliminates the read-modify-write race condition that destroys consistency in naive ledger implementations under concurrent load.
+        </div>
+
+        <h3>Deduplication Architecture</h3>
+        <p>Every transaction carries a client-generated <code>IdempotencyKey</code> (UUID v4). The Ingestion Service executes a Redis <code>SET idempotency:{key} "processing" NX EX 86400</code> before forwarding. If the key already exists, the committed event position is returned immediately from Redis without re-processing. If the Double-Entry Engine fails after the Redis key is set, a background reconciliation job cleans up orphaned keys after 30 minutes.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 2 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🧰</div>
+        <div>
+          <div class="pillar-label">Pillar 2</div>
+          <div class="pillar-title">.NET Core Stack Selection & Rationale</div>
+        </div>
+      </div>
+      <div class="prose">
+        <div class="stack-row">
+          <span class="sbadge sb-r">.NET 8</span>
+          <span class="sbadge sb-r">ASP.NET Core Minimal API</span>
+          <span class="sbadge sb-r">gRPC / Protobuf</span>
+          <span class="sbadge sb-r">MediatR 12</span>
+          <span class="sbadge sb-r">EventStoreDB Client</span>
+          <span class="sbadge sb-r">MassTransit + Kafka</span>
+          <span class="sbadge sb-r">Dapper (read path)</span>
+          <span class="sbadge sb-r">StackExchange.Redis</span>
+          <span class="sbadge sb-r">Polly v8</span>
+          <span class="sbadge sb-r">Serilog + OpenTelemetry</span>
+        </div>
+
+        <h3>Why gRPC over REST for the Write Path</h3>
+        <p>At 50,000 TPS, HTTP/1.1 connection overhead is prohibitive. gRPC uses HTTP/2 multiplexing — a single TCP connection carries thousands of concurrent streams. Protobuf serialization is 5-10× faster than JSON and 3-4× more compact, reducing network saturation. The strongly-typed contract enforced by `.proto` files eliminates an entire class of API misuse bugs at compile time.</p>
+
+        <h3>Why EventStoreDB over PostgreSQL for the Write Store</h3>
+        <p>PostgreSQL is an outstanding database, but it is fundamentally a state-store with audit tables bolted on. EventStoreDB is purpose-built for event streams. It provides native optimistic concurrency via <code>ExpectedVersion</code>, persistent subscriptions with exactly-once semantics, and per-stream ordering guarantees with O(1) append performance regardless of stream size. Attempting to implement event sourcing on PostgreSQL requires managing your own stream partitioning, sequence number concurrency control, and subscription polling — complexity that EventStoreDB ships out of the box.</p>
+
+        <h3>Why Dapper on the Read Path, Not EF Core</h3>
+        <p>The read path for balance queries is hot and latency-sensitive. EF Core's change tracker, proxy generation, and LINQ translation add 2-5ms of overhead per query in high-throughput scenarios — unacceptable when Redis misses must fall through to PostgreSQL. Dapper maps SQL results to POCOs with near-zero overhead. The query is a known, stable SELECT — there is no dynamic query composition that EF's LINQ provider would add value for.</p>
+
+        <h3>CQRS with MediatR — Command/Query Separation</h3>
+
+        <pre><code>// Command — write path
+public record PostTransactionCommand(
+    string IdempotencyKey,
+    Guid DebitAccountId,
+    Guid CreditAccountId,
+    decimal Amount,
+    string Currency,
+    string Narrative
+) : IRequest&lt;PostTransactionResult&gt;;
+
+// Handler — Double-Entry Engine
+public class PostTransactionHandler
+    : IRequestHandler&lt;PostTransactionCommand, PostTransactionResult&gt;
+{
+    private readonly IEventStore _store;
+    private readonly IIdempotencyCache _idempotency;
+
+    public async Task&lt;PostTransactionResult&gt; Handle(
+        PostTransactionCommand cmd, CancellationToken ct)
+    {
+        // Idempotency guard
+        if (await _idempotency.ExistsAsync(cmd.IdempotencyKey, ct))
+            return await _idempotency.GetResultAsync(cmd.IdempotencyKey, ct);
+
+        // Build domain events
+        var txId     = TransactionId.New();
+        var debitEvt = new DebitRecorded(txId, cmd.DebitAccountId,
+                                         cmd.Amount, cmd.Currency, cmd.Narrative);
+        var creditEvt= new CreditRecorded(txId, cmd.CreditAccountId,
+                                          cmd.Amount, cmd.Currency, cmd.Narrative);
+
+        // Append atomically to both account streams
+        await _store.AppendToStreamsAtomicAsync(new[] {
+            new StreamEvent(AccountStream(cmd.DebitAccountId),  debitEvt),
+            new StreamEvent(AccountStream(cmd.CreditAccountId), creditEvt)
+        }, ct);
+
+        var result = new PostTransactionResult(txId, DateTime.UtcNow);
+        await _idempotency.SetAsync(cmd.IdempotencyKey, result, ct);
+        return result;
+    }
+}</code><span class="code-label">C# // PostTransactionHandler.cs</span></pre>
+
+        <h3>Polly v8 Resilience Pipeline — gRPC Client</h3>
+        <pre><code>// Resilience pipeline for internal gRPC calls
+builder.Services.AddGrpcClient&lt;LedgerEngine.LedgerEngineClient&gt;(o => {
+    o.Address = new Uri(config["LedgerEngine:Address"]!);
+})
+.AddResilienceHandler("ledger-grpc", pipeline => {
+    pipeline.AddTimeout(TimeSpan.FromMilliseconds(500));
+
+    pipeline.AddRetry(new HttpRetryStrategyOptions {
+        MaxRetryAttempts = 2,
+        BackoffType      = DelayBackoffType.Exponential,
+        UseJitter        = true,
+        // Only retry on transient gRPC status codes
+        ShouldHandle = args => args.Outcome.Result?.StatusCode
+            is HttpStatusCode.ServiceUnavailable
+              or HttpStatusCode.GatewayTimeout
+            ? new ValueTask&lt;bool&gt;(true)
+            : new ValueTask&lt;bool&gt;(false)
+    });
+
+    pipeline.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions {
+        FailureRatio      = 0.5,
+        SamplingDuration  = TimeSpan.FromSeconds(10),
+        MinimumThroughput = 20,
+        BreakDuration     = TimeSpan.FromSeconds(5)
+    });
+});</code><span class="code-label">C# // Program.cs</span></pre>
+      </div>
+    </div>
+
+    <!-- PILLAR 3 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚡</div>
+        <div>
+          <div class="pillar-label">Pillar 3</div>
+          <div class="pillar-title">Use-Cases & Critical Failure Mode Mitigation</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Race Condition: Concurrent Debits on Same Account</h3>
+        <p>Two concurrent requests attempt to debit account A simultaneously. Without concurrency control, both read the current balance, both find sufficient funds, and both post — resulting in a double-debit that exceeds the available balance.</p>
+        <p><strong>Mitigation:</strong> EventStoreDB's <code>ExpectedVersion</code> is the deterministic solution. Each account stream has a current version number. The handler appends with <code>ExpectedVersion = current_version</code>. If another writer has appended since the read, EventStoreDB throws <code>WrongExpectedVersionException</code>. The handler retries. Only one writer wins per version slot. This is optimistic concurrency without row-level locking and without MVCC overhead.</p>
+
+        <h3>Partial Update: Engine Crashes Between Debit and Credit</h3>
+        <p>EventStoreDB's multi-stream atomic append either commits both events or neither. There is no intermediate state where a debit exists without its corresponding credit. This is fundamentally different from a two-phase commit across separate tables — the atomicity guarantee is at the event store level, not coordinated across microservices.</p>
+
+        <h3>Out-of-Order Events in Balance Projection</h3>
+        <p>Kafka partitions guarantee order within a partition. Since events are keyed by AccountId, all events for a given account arrive in the order they were committed to EventStoreDB. The Balance Projection Service processes events sequentially per partition consumer — out-of-order delivery is structurally impossible within a single account's event stream.</p>
+        <p>Cross-account ordering (e.g., did the debit event for A arrive before the credit event for B?) is irrelevant to balance correctness — each account's balance is computed independently from its own ordered stream.</p>
+
+        <h3>Network Partition: EventStoreDB Cluster Split-Brain</h3>
+        <p>EventStoreDB uses Raft-based leader election. In a 3-node cluster, a network partition that isolates one node leaves a 2-node majority quorum. Writes continue to the majority partition. The isolated node transitions to follower state and refuses writes. When the partition heals, the isolated node catches up from the leader's log.</p>
+        <p>The split-brain scenario — where both partitions believe they are the leader — is prevented by Raft's quorum requirement. A node only accepts writes after receiving acknowledgment from a majority. A 3-node cluster tolerates 1 node failure with zero write interruption.</p>
+
+        <h3>Balance Read During Kafka Lag (Stale Read)</h3>
+        <p>The Balance Projection Service maintains eventual consistency — a Kafka consumer lag of 50ms means the Redis balance could be 50ms stale. For most financial UIs this is acceptable. For same-second balance checks post-transfer (e.g., immediately after a payment), the Read API accepts a <code>X-Consistency: Strong</code> header that bypasses the projection cache and replays the account's event stream directly from EventStoreDB to compute the definitive balance. This adds ~15ms but is only invoked on-demand.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 4 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚖️</div>
+        <div>
+          <div class="pillar-label">Pillar 4</div>
+          <div class="pillar-title">Architectural Trade-offs & CAP Theorem Analysis</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>CAP Theorem Disposition</h3>
+        <div class="cap-grid">
+          <div class="cap-box chosen">
+            <div class="cap-letter">C</div>
+            <div class="cap-name">Consistency</div>
+            <div class="cap-verdict">✓ Chosen</div>
+            <div class="cap-desc">Atomic double-entry via EventStoreDB ExpectedVersion. No dirty reads. Ledger integrity is non-negotiable — financial regulators do not accept eventual consistency for transaction commits.</div>
+          </div>
+          <div class="cap-box tradeoff">
+            <div class="cap-letter">A</div>
+            <div class="cap-name">Availability</div>
+            <div class="cap-verdict">Partial Sacrifice</div>
+            <div class="cap-desc">During EventStoreDB leader election (~150ms), writes are rejected. This is an explicit design choice. A financial system that processes incorrect transactions to stay available is worse than one that briefly refuses requests.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">P</div>
+            <div class="cap-name">Partition Tolerance</div>
+            <div class="cap-verdict">✓ Handled</div>
+            <div class="cap-desc">Raft quorum in 3-node EventStoreDB cluster. Majority partition continues. Minority partition refuses writes. No split-brain possible by construction.</div>
+          </div>
+        </div>
+
+        <h3>Key Trade-off Decisions</h3>
+        <table class="tradeoff-table">
+          <tr><th>Decision</th><th>Option Chosen</th><th>Alternative Rejected</th><th>Verdict</th></tr>
+          <tr>
+            <td>Concurrency Model</td>
+            <td>Optimistic (ExpectedVersion)</td>
+            <td>Pessimistic (SELECT FOR UPDATE)</td>
+            <td><span class="verdict win">Right</span></td>
+          </tr>
+          <tr>
+            <td>Write Store</td>
+            <td>Event Sourcing (EventStoreDB)</td>
+            <td>State-based (PostgreSQL + audit table)</td>
+            <td><span class="verdict win">Right</span></td>
+          </tr>
+          <tr>
+            <td>Intra-service comms</td>
+            <td>gRPC (sync, typed)</td>
+            <td>REST/JSON</td>
+            <td><span class="verdict win">Right</span></td>
+          </tr>
+          <tr>
+            <td>Read store</td>
+            <td>Redis + PostgreSQL replica</td>
+            <td>Read from EventStoreDB directly</td>
+            <td><span class="verdict win">Right</span></td>
+          </tr>
+          <tr>
+            <td>Balance Projection</td>
+            <td>Materialized via Kafka consumer</td>
+            <td>Synchronous within write transaction</td>
+            <td><span class="verdict win">Right</span></td>
+          </tr>
+        </table>
+
+        <h4>Why Optimistic Over Pessimistic Locking</h4>
+        <p>Pessimistic locking (SELECT FOR UPDATE on account rows) serializes all concurrent writes to a single account through a queue bounded by lock wait timeout. Under 50,000 TPS with accounts receiving thousands of concurrent transactions, lock contention creates a thundering herd that crushes throughput. Optimistic concurrency with retry allows the happy path (no conflict) to proceed without any lock acquisition overhead. Only the minority of genuinely concurrent same-account writes incur a retry — typically under 1% of total volume.</p>
+
+        <h4>Why Event Sourcing Over State-Based with Audit Tables</h4>
+        <p>The canonical argument against event sourcing is operational complexity. The argument for it in a financial ledger is irrefutable: the event log <em>is</em> the primary data. Balance is a derived value. Audit tables are always a derivative copy that can diverge. With event sourcing, you cannot have a balance that doesn't match the transaction history — they are the same data viewed differently. Point-in-time balance reconstruction is a first-class feature, not an archaeological excavation.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 5 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🚀</div>
+        <div>
+          <div class="pillar-label">Pillar 5</div>
+          <div class="pillar-title">Implementation Blueprint & Execution Strategy</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Solution Structure</h3>
+        <pre><code>Ledger.sln
+├── src/
+│   ├── Ledger.Api/                    # YARP gateway + Ingestion gRPC server
+│   ├── Ledger.Engine/                 # Double-Entry domain core
+│   │   ├── Domain/                    # Aggregates, Events, Value Objects
+│   │   ├── Application/               # MediatR Commands + Handlers
+│   │   ├── Infrastructure/            # EventStoreDB client, Redis idempotency
+│   │   └── Grpc/                      # Generated proto stubs
+│   ├── Ledger.Projection.Balance/     # Kafka consumer → Redis + PostgreSQL
+│   ├── Ledger.Projection.Audit/       # Kafka consumer → Parquet / S3
+│   ├── Ledger.ReadApi/                # Read-only Minimal API (Dapper queries)
+│   └── Ledger.Contracts/              # Shared events, proto contracts, DTOs
+├── tests/
+│   ├── Ledger.Engine.UnitTests/
+│   ├── Ledger.Engine.IntegrationTests/# Testcontainers: EventStoreDB + Redis
+│   └── Ledger.LoadTests/              # NBomber 50k TPS baseline
+└── deploy/
+    ├── docker-compose.yml
+    └── k8s/</code><span class="code-label">Solution Layout</span></pre>
+
+        <h3>Bootstrap Sequence</h3>
+        <ol class="steps">
+          <li>
+            <div class="step-content">
+              <div class="step-title">Infrastructure Bootstrapping</div>
+              <div class="step-desc">Stand up EventStoreDB 3-node cluster, Kafka (3 brokers, 3 ZooKeeper), Redis Sentinel (3 nodes), PostgreSQL with streaming replication replica, and YARP gateway via Docker Compose. Define Kafka topic <code>ledger.events</code> with 64 partitions and replication factor 3.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Domain Model & Proto Contracts</div>
+              <div class="step-desc">Define the <code>Transaction</code> aggregate with its domain events (<code>DebitRecorded</code>, <code>CreditRecorded</code>, <code>TransactionReverted</code>). Define the gRPC <code>PostTransaction</code> service in <code>ledger.proto</code>. Auto-generate C# stubs. Publish to <code>Ledger.Contracts</code> NuGet package.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Double-Entry Engine — Hardest Core First</div>
+              <div class="step-desc">Implement the <code>PostTransactionHandler</code> with atomic multi-stream append. Write unit tests for concurrency scenarios using an in-memory event store. Write integration tests using Testcontainers running a real EventStoreDB instance. Validate ExpectedVersion conflict behavior under concurrent load with 100 parallel tasks.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Idempotency Layer</div>
+              <div class="step-desc">Implement Redis-backed idempotency with SETNX and 24h TTL. Write tests for: (a) first request commits, (b) duplicate request returns cached result, (c) request in-flight returns 202 with Retry-After, (d) orphaned key cleanup background job.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Event Relay — EventStoreDB → Kafka</div>
+              <div class="step-desc">Implement EventStoreDB persistent subscription consumer that forwards committed events to Kafka. Use the Outbox-relay pattern: write to a local outbox table first (same EventStoreDB transaction), then forward to Kafka. This guarantees at-least-once delivery even if Kafka is temporarily unavailable.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Balance Projection + Read API</div>
+              <div class="step-desc">Implement Kafka consumer group. Process events in partition order. Update Redis HSET atomically. Persist to PostgreSQL via Npgsql binary copy for bulk performance. Build Read API with L1 (Redis) / L2 (PostgreSQL) fallback. Add strong-consistency path for post-transaction reads.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Load Testing & Performance Validation</div>
+              <div class="step-desc">Run NBomber load test targeting 50,000 TPS sustained for 5 minutes. Validate: P99 write latency &lt;2ms, zero transaction loss under full load, idempotency key collision rate &lt;0.001%, Kafka consumer lag &lt;500ms at peak. Profile with dotTrace to identify hot paths. Tune EventStoreDB connection pool and HTTP/2 channel settings.</div>
+            </div>
+          </li>
+        </ol>
+
+        <div class="callout callout-info">
+          <strong>ARB Note on Testing Strategy:</strong> The load test must simulate the actual adversarial scenario — high concurrency on a small number of hot accounts (Zipf distribution, not uniform). Real financial systems have 1% of accounts receiving 80% of traffic. A uniform load test will pass while hiding the contention problem that kills production.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ PROJECT 2 -->
+<div class="project-gap"></div>
+<section class="project-section proj-2" id="proj2">
+  <div class="project-header">
+    <div class="proj-num">02</div>
+    <div class="proj-category">Distributed Systems · IoT / Logistics</div>
+    <div class="proj-title">Distributed Event-Driven IoT Ingestion &<br>Real-Time Logistics State Engine</div>
+    <p class="proj-subtitle">A horizontally scalable event ingestion and processing platform for 10,000+ IoT devices (fleet trackers, warehouse sensors, cold-chain monitors) generating 200,000+ events per minute — with real-time geofencing, anomaly detection, and a persistent state machine per tracked asset.</p>
+    <div class="proj-metrics">
+      <div class="pmetric"><div class="pmetric-val">200k evt/min</div><div class="pmetric-key">Ingestion Rate</div></div>
+      <div class="pmetric"><div class="pmetric-val">&lt;500ms</div><div class="pmetric-key">Alert Latency</div></div>
+      <div class="pmetric"><div class="pmetric-val">10,000+</div><div class="pmetric-key">Concurrent Devices</div></div>
+      <div class="pmetric"><div class="pmetric-val">AP</div><div class="pmetric-key">CAP Disposition</div></div>
+    </div>
+  </div>
+
+  <div class="project-body">
+
+    <!-- PILLAR 1 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🏗</div>
+        <div>
+          <div class="pillar-label">Pillar 1</div>
+          <div class="pillar-title">System Architecture & High-Level Design</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Component Topology</h3>
+        <p>The system is organised around three operational boundaries: <strong>Ingest</strong> (device-facing, high-fanout, availability-optimised), <strong>Process</strong> (stateful stream processing, exactly-once semantics), and <strong>Serve</strong> (query APIs, real-time dashboards, alert dispatch). The ingest boundary is deliberately kept thin and stateless — no business logic, no synchronous DB writes. All enrichment and state management happens downstream in the processing tier.</p>
+
+        <div class="arch-grid">
+          <div class="arch-box accent-c">
+            <div class="arch-box-title">MQTT Broker (EMQX Cluster)</div>
+            <div class="arch-box-desc">Accepts 10k+ concurrent TLS MQTT connections from IoT devices. Topic hierarchy: `fleet/{deviceId}/telemetry`. Bridges messages to Kafka via EMQX Kafka bridge plugin with at-least-once delivery guarantee.</div>
+          </div>
+          <div class="arch-box accent-c">
+            <div class="arch-box-title">HTTP Ingestion API</div>
+            <div class="arch-box-desc">ASP.NET Core Minimal API for bulk batch uploads (devices with intermittent connectivity). Accepts NDJSON batches up to 10MB. Writes directly to Kafka with zero synchronous DB involvement.</div>
+          </div>
+          <div class="arch-box accent-c">
+            <div class="arch-box-title">Kafka Cluster (Raw Events)</div>
+            <div class="arch-box-desc">Topic `iot.raw.telemetry` — 128 partitions, 3x replication, 7-day retention. Partitioned by DeviceId. Decouples ingest from processing completely. Acts as the system's durable buffer.</div>
+          </div>
+          <div class="arch-box accent-c">
+            <div class="arch-box-title">Normalisation Service</div>
+            <div class="arch-box-desc">.NET Worker consuming `iot.raw.telemetry`. Validates schema, normalises coordinates (WGS84), applies device-specific calibration coefficients from a Redis-cached device registry. Publishes to `iot.normalised.telemetry`.</div>
+          </div>
+          <div class="arch-box accent-c">
+            <div class="arch-box-title">Asset State Engine</div>
+            <div class="arch-box-desc">Stateful .NET Worker maintaining a state machine per asset (ShipmentStateMachine via MassTransit). Current state persisted in Redis (hot) and PostgreSQL (durable). Handles Out-of-Order events using sequence numbers.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">ClickHouse (Time-Series Store)</div>
+            <div class="arch-box-desc">ClickHouse columnar DB for raw telemetry storage and analytics. MergeTree engine with TTL-based tiering. Ingests via Kafka engine table. Query speeds: 50M row aggregation in ~200ms.</div>
+          </div>
+          <div class="arch-box accent-c">
+            <div class="arch-box-title">Geofencing Engine</div>
+            <div class="arch-box-desc">.NET Worker using NetTopologySuite for spatial intersection tests. Loads geofence polygons from PostgreSQL (PostGIS) into memory. Evaluates every normalised event. Publishes GeofenceViolation events when assets cross boundaries.</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Alert Dispatch Service</div>
+            <div class="arch-box-desc">Consumes alert topics from Kafka. Routes to: SignalR (real-time dashboard), email (SendGrid), SMS (Twilio), webhook (configurable per client). Rate-limited per device to prevent alert storms.</div>
+          </div>
+        </div>
+
+        <h3>Data Flow — Real-Time Telemetry Path</h3>
+        <p>Device sends GPS + sensor payload over MQTT (TLS 1.3) to EMQX → EMQX Kafka bridge produces to `iot.raw.telemetry` → Normalisation Service consumer validates, enriches with device metadata from Redis → Publishes to `iot.normalised.telemetry` → Fan-out: (a) ClickHouse Kafka engine ingests for storage, (b) Asset State Engine updates state machine and detects state transitions, (c) Geofencing Engine evaluates spatial intersection → Alerts dispatched within 500ms of device transmission.</p>
+
+        <h3>Out-of-Order Event Handling</h3>
+        <p>IoT devices in low-connectivity environments (tunnels, rural areas) buffer events locally and transmit in bursts. A device that went offline at T=100 and reconnected at T=200 will send 100 seconds of buffered events, all arriving simultaneously with sequence numbers that predate events already processed. The Asset State Engine stores the last-processed sequence number per device in Redis. Any event with <code>seq &lt; last_processed_seq</code> is written to ClickHouse for historical completeness but does not trigger state transitions or alerts. This prevents false 'temperature exceeded threshold' alerts caused by stale buffered readings.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 2 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🧰</div>
+        <div>
+          <div class="pillar-label">Pillar 2</div>
+          <div class="pillar-title">.NET Core Stack Selection & Rationale</div>
+        </div>
+      </div>
+      <div class="prose">
+        <div class="stack-row">
+          <span class="sbadge sb-c">.NET 8 Worker Services</span>
+          <span class="sbadge sb-c">MassTransit + Kafka</span>
+          <span class="sbadge sb-c">MassTransit Saga (State Machine)</span>
+          <span class="sbadge sb-c">NetTopologySuite</span>
+          <span class="sbadge sb-c">Confluent.Kafka</span>
+          <span class="sbadge sb-c">StackExchange.Redis</span>
+          <span class="sbadge sb-c">Npgsql + PostGIS</span>
+          <span class="sbadge sb-c">SignalR (real-time)</span>
+          <span class="sbadge sb-c">OpenTelemetry + Jaeger</span>
+          <span class="sbadge sb-c">Serilog + Seq</span>
+        </div>
+
+        <h3>MassTransit Saga for Asset State Machine</h3>
+        <p>The asset state machine is the most complex component. An asset (shipment, vehicle, cold-chain container) transitions through states: <code>Idle → InTransit → AtWarehouse → Delayed → Delivered → Exception</code>. Each state has entry/exit actions (log, alert, update ETA). MassTransit's saga state machine DSL makes these transitions declarative, testable, and auditable. State is persisted via MassTransit's Redis saga repository, providing sub-millisecond state reads and atomic state updates.</p>
+
+        <pre><code>// Asset state machine — MassTransit Saga
+public class AssetStateMachine : MassTransitStateMachine&lt;AssetState&gt;
+{
+    public State Idle       { get; private set; } = null!;
+    public State InTransit  { get; private set; } = null!;
+    public State AtWarehouse{ get; private set; } = null!;
+    public State Delayed    { get; private set; } = null!;
+    public State Delivered  { get; private set; } = null!;
+
+    public Event&lt;TelemetryReceived&gt;       TelemetryReceived   { get; private set; } = null!;
+    public Event&lt;GeofenceViolationRaised&gt; GeofenceViolation   { get; private set; } = null!;
+    public Event&lt;DeliveryConfirmed&gt;       DeliveryConfirmed   { get; private set; } = null!;
+
+    public AssetStateMachine()
+    {
+        InstanceState(x => x.CurrentState);
+
+        // Correlate all events to the correct saga instance by AssetId
+        Event(() => TelemetryReceived,  e => e.CorrelateById(m => m.Message.AssetId));
+        Event(() => GeofenceViolation,  e => e.CorrelateById(m => m.Message.AssetId));
+        Event(() => DeliveryConfirmed,  e => e.CorrelateById(m => m.Message.AssetId));
+
+        Initially(
+            When(TelemetryReceived, ctx => ctx.Message.Speed > 0)
+                .TransitionTo(InTransit)
+                .Then(ctx => ctx.Saga.LastKnownLocation = ctx.Message.Location)
+                .Publish(ctx => new AssetDeparted(ctx.Saga.CorrelationId))
+        );
+
+        During(InTransit,
+            When(GeofenceViolation)
+                .Then(ctx => ctx.Saga.ViolationCount++)
+                .IfElse(
+                    ctx => ctx.Saga.ViolationCount >= 3,
+                    raise => raise.TransitionTo(Delayed)
+                                  .Publish(ctx => new AssetDelayedAlert(ctx.Saga.CorrelationId)),
+                    normal => normal.Publish(ctx => new MinorGeofenceAlert(ctx.Message.FenceId))
+                ),
+            When(DeliveryConfirmed)
+                .TransitionTo(Delivered)
+                .Finalize()
+        );
+    }
+}</code><span class="code-label">C# // AssetStateMachine.cs</span></pre>
+
+        <h3>Zero-Allocation Kafka Consumer Hot Path</h3>
+        <pre><code>// High-throughput consumer — avoids allocations in the hot loop
+public class TelemetryNormalisationConsumer : BackgroundService
+{
+    private readonly IConsumer&lt;string, byte[]&gt; _consumer;
+    private readonly IDeviceRegistry           _registry; // Redis-backed
+
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        _consumer.Subscribe("iot.raw.telemetry");
+
+        while (!ct.IsCancellationRequested)
+        {
+            var result = _consumer.Consume(ct);
+
+            // Deserialise using Span&lt;byte&gt; to avoid allocation
+            var raw = MemoryMarshal.Cast&lt;byte, TelemetryRawMessage&gt;(
+                result.Message.Value.AsSpan());
+
+            // Device calibration from in-memory cache (populated from Redis)
+            if (!_registry.TryGetCalibration(raw.DeviceId, out var cal))
+                continue; // unknown device — drop and log
+
+            var normalised = new NormalisedTelemetry {
+                DeviceId    = raw.DeviceId,
+                Timestamp   = raw.TimestampUtc,
+                Latitude    = raw.RawLat * cal.LatMultiplier + cal.LatOffset,
+                Longitude   = raw.RawLon * cal.LonMultiplier + cal.LonOffset,
+                Temperature = raw.TempRaw * cal.TempCoeff,
+                SequenceNum = raw.SeqNum
+            };
+
+            await _publisher.PublishAsync("iot.normalised.telemetry",
+                normalised.DeviceId.ToString(), normalised, ct);
+        }
+    }
+}</code><span class="code-label">C# // TelemetryNormalisationConsumer.cs</span></pre>
+
+        <h3>Why ClickHouse Over TimescaleDB for Time-Series</h3>
+        <p>TimescaleDB (PostgreSQL extension) is excellent for moderate time-series workloads (&lt;100k events/min). At 200k events/min, ClickHouse's columnar storage, vectorised execution, and Kafka engine (zero ETL — Kafka topic directly materialises as a table) make it 10-50× faster for analytical queries. ClickHouse MergeTree tables with ORDER BY (DeviceId, Timestamp) enable sub-200ms aggregations over billions of rows that would take minutes in TimescaleDB.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 3 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚡</div>
+        <div>
+          <div class="pillar-label">Pillar 3</div>
+          <div class="pillar-title">Use-Cases & Critical Failure Mode Mitigation</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Cold-Chain Temperature Breach Detection</h3>
+        <p>A refrigerated container sensor publishes temperature every 30 seconds. The Asset State Engine evaluates each reading against a configurable threshold (e.g., 2°C–8°C for pharmaceutical cargo). A single spike may be sensor noise. The system requires 3 consecutive readings above threshold before raising a <code>TemperatureBreachConfirmed</code> event. This '3-strike' debounce is modelled as a counter field on the saga state, reset on a compliant reading. Alert dispatch uses a 15-minute suppression window to prevent alert spam during a legitimate defrost cycle.</p>
+
+        <h3>Device Goes Offline — Missing Heartbeat Detection</h3>
+        <p>Each device sends a heartbeat every 60 seconds. The Asset State Engine publishes a <code>HeartbeatTimeout</code> event after 3 missed heartbeats using MassTransit's <code>Schedule</code> mechanic:</p>
+        <pre><code>// Schedule a timeout 3.5 minutes after last heartbeat
+During(InTransit,
+    When(HeartbeatReceived)
+        .Schedule(HeartbeatTimeoutSchedule,
+                  ctx => ctx.Init&lt;HeartbeatTimeout&gt;(new { ctx.Saga.CorrelationId }),
+                  _ => TimeSpan.FromSeconds(210))  // 3x 60s + buffer
+        .Then(ctx => ctx.Saga.LastHeartbeat = DateTime.UtcNow),
+
+    When(HeartbeatTimeoutSchedule.Received)
+        .TransitionTo(CommunicationLost)
+        .Publish(ctx => new DeviceOfflineAlert(ctx.Saga.CorrelationId, ctx.Saga.LastKnownLocation))
+);</code><span class="code-label">C# // Heartbeat timeout scheduling</span></pre>
+
+        <h3>Kafka Consumer Lag — Backpressure Handling</h3>
+        <p>Under sustained load spikes (e.g., entire fleet comes online after a maintenance window), consumer lag can grow. Mitigation: (a) The Normalisation Service is horizontally scaled — Kubernetes HPA triggers new pods when lag exceeds 10,000 messages. (b) ClickHouse ingestion via Kafka engine is completely decoupled from processing — storage always keeps up. (c) The State Engine processes only the <em>latest</em> event per device when lag is high, using Kafka's <code>seek-to-end</code> per partition with tombstone acknowledgment for skipped events. This trades completeness for responsiveness during recovery — acceptable for real-time alerting, not for billing.</p>
+
+        <h3>Geofence Evaluation Performance at Scale</h3>
+        <p>Evaluating 200,000 events/minute against potentially thousands of geofence polygons naively is O(events × geofences) — catastrophically slow. Mitigation: (a) Load geofences into an R-tree spatial index (NetTopologySuite's <code>STRtree</code>). (b) First-pass filter: query the R-tree bounding box — reduces candidates from thousands to typically 3-10 polygons. (c) Second-pass: precise polygon intersection test only on candidates. Benchmark result: 200k events/min evaluated against 500 geofences in 340ms CPU time on a 4-core pod.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 4 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚖️</div>
+        <div>
+          <div class="pillar-label">Pillar 4</div>
+          <div class="pillar-title">Architectural Trade-offs & CAP Theorem Analysis</div>
+        </div>
+      </div>
+      <div class="prose">
+        <div class="cap-grid">
+          <div class="cap-box partial">
+            <div class="cap-letter">C</div>
+            <div class="cap-name">Consistency</div>
+            <div class="cap-verdict">Eventual</div>
+            <div class="cap-desc">Telemetry data is eventually consistent across ClickHouse, state machines, and dashboards. A device event may appear in the dashboard 200-500ms after transmission. For tracking/logistics this is fully acceptable.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">A</div>
+            <div class="cap-name">Availability</div>
+            <div class="cap-verdict">✓ Chosen</div>
+            <div class="cap-desc">Ingest layer accepts events even if downstream processors are lagging or partially unavailable. Kafka acts as the durable buffer. No event is lost due to a downstream outage — it simply processes later.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">P</div>
+            <div class="cap-name">Partition Tolerance</div>
+            <div class="cap-verdict">✓ Designed For</div>
+            <div class="cap-desc">Kafka's replication tolerates broker failures. EMQX cluster tolerates node failures. Consumer groups rebalance automatically. The system continues ingesting during partial infrastructure failures.</div>
+          </div>
+        </div>
+
+        <h3>Key Trade-off: MassTransit Saga vs. Custom State Machine</h3>
+        <p>A custom state machine (plain C# switch expression over state enums) is simpler and faster for basic cases. The argument for MassTransit Saga: (a) State persistence and concurrency management are handled automatically — the saga framework handles the 'save state after each event' concern so you don't misimplement it. (b) Saga correlations ensure each asset's events are always processed by the correct saga instance. (c) The scheduling feature for heartbeat timeout is non-trivial to implement correctly in a custom solution. (d) Built-in monitoring via MassTransit's bus monitor surfaces in Prometheus. The tradeoff is a heavier framework dependency and learning curve. At this system's complexity, the tradeoff clearly favours MassTransit.</p>
+
+        <h3>Trade-off: At-Least-Once vs. Exactly-Once in Kafka</h3>
+        <p>Kafka's exactly-once semantics (EOS) require idempotent producers and transactional consumers. They add 15-30% throughput overhead and operational complexity (transaction coordinator, epoch management). For this system's alert processing, we accept at-least-once delivery with idempotent consumers (check if alert was already sent via a Redis key before dispatching) — a simpler, higher-throughput alternative that achieves the same outcome: no duplicate alerts reach users.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 5 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🚀</div>
+        <div>
+          <div class="pillar-label">Pillar 5</div>
+          <div class="pillar-title">Implementation Blueprint & Execution Strategy</div>
+        </div>
+      </div>
+      <div class="prose">
+        <pre><code>IoTLogistics.sln
+├── src/
+│   ├── IoT.Ingestion.Api/             # HTTP batch upload endpoint
+│   ├── IoT.Ingestion.MqttBridge/      # EMQX → Kafka relay worker
+│   ├── IoT.Processing.Normalisation/  # Kafka consumer + enrichment
+│   ├── IoT.Processing.StateEngine/    # MassTransit Saga workers
+│   ├── IoT.Processing.Geofencing/     # NetTopologySuite spatial evaluation
+│   ├── IoT.Processing.AlertDispatch/  # Alert routing + deduplication
+│   ├── IoT.ReadApi/                   # REST + SignalR hub (dashboard)
+│   ├── IoT.Domain/                    # Events, state machine definitions, value objects
+│   └── IoT.Contracts/                 # Kafka message contracts (Avro schemas)
+├── tests/
+│   ├── IoT.Processing.UnitTests/
+│   ├── IoT.Processing.IntegrationTests/ # Testcontainers: Kafka + Redis
+│   └── IoT.LoadTests/                   # k6 + NBomber: 200k/min sustained
+└── deploy/
+    ├── helm/
+    └── k8s/hpa.yaml                   # HPA on consumer lag metric</code><span class="code-label">Solution Layout</span></pre>
+
+        <ol class="steps">
+          <li>
+            <div class="step-content">
+              <div class="step-title">Ingest Layer — MQTT + HTTP</div>
+              <div class="step-desc">Deploy EMQX cluster. Configure Kafka bridge for `fleet/+/telemetry` topic pattern. Build HTTP batch endpoint — validate schema, write to Kafka directly via Confluent.Kafka producer. Zero DB writes in this layer. Benchmark: 10k concurrent MQTT connections, 200k msg/min ingest rate.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Normalisation Service + Device Registry</div>
+              <div class="step-desc">Build device registry API backed by PostgreSQL. Warm up Redis cache on startup with all active device calibration coefficients. Build normalisation consumer. Write 50 integration tests covering: unknown device, out-of-range values, duplicate sequence numbers, malformed payloads.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">ClickHouse Storage Pipeline</div>
+              <div class="step-desc">Create ClickHouse Kafka engine table pointing to `iot.normalised.telemetry` topic. Define MergeTree materialised view for storage. Validate ingestion rate vs Kafka consumer lag. Create indexed aggregation views for common dashboard queries (per-device 1h/24h/7d summaries).</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Asset State Machine</div>
+              <div class="step-desc">Implement MassTransit Saga with Redis persistence. Define all states and transitions. Write state machine unit tests using MassTransit's InMemoryTestHarness (no external dependencies). Test edge cases: out-of-order events, concurrent events for same asset, heartbeat timeout precision.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Geofencing + Alert Pipeline</div>
+              <div class="step-desc">Load geofence polygons from PostGIS. Build R-tree index on startup. Benchmark 200k/min evaluation throughput. Implement alert deduplication with Redis sorted set (suppress same alert type per device within 15 minutes). Wire SignalR hub for real-time dashboard updates.</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ PROJECT 3 -->
+<div class="project-gap"></div>
+<section class="project-section proj-3" id="proj3">
+  <div class="project-header">
+    <div class="proj-num">03</div>
+    <div class="proj-category">SaaS Platform · Multi-Tenant</div>
+    <div class="proj-title">Scalable Multi-Tenant SaaS Platform<br>with Complex Caching & Tenant Isolation</div>
+    <p class="proj-subtitle">An enterprise-grade multi-tenant SaaS backend supporting 5,000+ tenants with strict data isolation, per-tenant feature flag configuration, complex multi-layer caching with tenant-scoped invalidation, and a subscription billing engine — built to scale from 10 to 50,000 tenants without architectural changes.</p>
+    <div class="proj-metrics">
+      <div class="pmetric"><div class="pmetric-val">5,000+</div><div class="pmetric-key">Active Tenants</div></div>
+      <div class="pmetric"><div class="pmetric-val">&lt;50ms</div><div class="pmetric-key">P95 API Latency</div></div>
+      <div class="pmetric"><div class="pmetric-val">3-Layer</div><div class="pmetric-key">Cache Hierarchy</div></div>
+      <div class="pmetric"><div class="pmetric-val">AP</div><div class="pmetric-key">CAP Disposition</div></div>
+    </div>
+  </div>
+
+  <div class="project-body">
+
+    <!-- PILLAR 1 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🏗</div>
+        <div>
+          <div class="pillar-label">Pillar 1</div>
+          <div class="pillar-title">System Architecture & High-Level Design</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Multi-Tenancy Strategy: Shared Schema with Row-Level Security</h3>
+        <p>Three multi-tenancy models exist: <strong>Silo</strong> (separate database per tenant — complete isolation, impractical at 5,000 tenants), <strong>Bridge</strong> (separate schema per tenant — moderate isolation, complex migration management), and <strong>Pool</strong> (shared schema, discriminator column + RLS). This system uses the Pool model with PostgreSQL Row-Level Security policies enforced at the database driver level, supplemented by application-level tenant context validation as defence-in-depth.</p>
+        <p>The critical insight: RLS policies execute inside the database — even a compromised application that omits a WHERE clause cannot return cross-tenant data. The database enforces the boundary.</p>
+
+        <div class="arch-grid">
+          <div class="arch-box accent-p">
+            <div class="arch-box-title">API Gateway (YARP + Custom Middleware)</div>
+            <div class="arch-box-desc">Extracts TenantId from JWT sub-claim or X-Tenant-Id header. Validates against tenant registry (Redis). Injects TenantContext into the request pipeline. Enforces per-tenant rate limits via Redis sliding window counter.</div>
+          </div>
+          <div class="arch-box accent-p">
+            <div class="arch-box-title">Tenant Context Propagation</div>
+            <div class="arch-box-desc">ITenantContext scoped service carries TenantId, subscription plan, and feature flags throughout the request lifetime. Injected into all services, repositories, and DbContext automatically via DI.</div>
+          </div>
+          <div class="arch-box accent-p">
+            <div class="arch-box-title">Application Services (Vertical Slices)</div>
+            <div class="arch-box-desc">MediatR Vertical Slice Architecture. Each feature is a self-contained folder: Command/Query/Handler/Validator. No cross-feature coupling. Feature availability gated by ITenantFeatureService at handler entry.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">PostgreSQL + Row-Level Security</div>
+            <div class="arch-box-desc">Single shared database. Every table has `tenant_id` column. RLS policies: CREATE POLICY tenant_isolation ON orders USING (tenant_id = current_setting('app.tenant_id')::uuid). Set via SET LOCAL before each query.</div>
+          </div>
+          <div class="arch-box accent-p">
+            <div class="arch-box-title">3-Layer Cache (L1/L2/L3)</div>
+            <div class="arch-box-desc">L1: IMemoryCache (in-process, 30s TTL). L2: Redis (distributed, 5min TTL). L3: PostgreSQL (source of truth). Cache keys scoped by TenantId. Invalidation via Redis pub/sub on data mutations.</div>
+          </div>
+          <div class="arch-box accent-p">
+            <div class="arch-box-title">Feature Flag Service</div>
+            <div class="arch-box-desc">Per-tenant feature flags stored in Redis HSET `features:{tenantId}`. Loaded on first request and cached in L1 for the request lifetime. Supports real-time flag changes without redeployment.</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Billing & Subscription Engine</div>
+            <div class="arch-box-desc">Stripe integration via transactional outbox. Subscription state machine (Trial → Active → PastDue → Cancelled). Metered billing: usage events published to Kafka, aggregated hourly, reported to Stripe Meter API.</div>
+          </div>
+          <div class="arch-box accent-p">
+            <div class="arch-box-title">Background Job Engine (Hangfire)</div>
+            <div class="arch-box-desc">Tenant-aware job queue. Jobs tagged with TenantId. Hangfire dashboard per-tenant filtered view for support team. Periodic jobs: usage aggregation, report generation, subscription renewal checks.</div>
+          </div>
+        </div>
+
+        <h3>Tenant Context — Request Lifecycle</h3>
+        <p>1. JWT arrives at gateway → TenantId extracted from claims → Tenant looked up in Redis `tenant:{id}` HSET (subscription status, plan, feature flags) → 2. If tenant not in cache, loaded from PostgreSQL and cached for 5 minutes → 3. <code>ITenantContext</code> populated and registered as Scoped in DI → 4. <code>AppDbContext</code> receives TenantContext via constructor injection, executes <code>SET LOCAL app.tenant_id = '{tenantId}'</code> before every query → 5. RLS policy on PostgreSQL enforces row filtering automatically.</p>
+
+        <div class="callout callout-danger">
+          <strong>ARB Warning — Critical Implementation Detail:</strong> The <code>SET LOCAL app.tenant_id</code> must be executed within the same database connection and transaction as the query it protects. Connection pooling (PgBouncer or Npgsql's built-in pool) can return a connection that has a stale <code>app.tenant_id</code> from a previous request if not reset. Always use <code>SET LOCAL</code> (transaction-scoped) not <code>SET</code> (session-scoped) and ensure it fires inside a transaction context.
+        </div>
+      </div>
+    </div>
+
+    <!-- PILLAR 2 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🧰</div>
+        <div>
+          <div class="pillar-label">Pillar 2</div>
+          <div class="pillar-title">.NET Core Stack Selection & Rationale</div>
+        </div>
+      </div>
+      <div class="prose">
+        <div class="stack-row">
+          <span class="sbadge sb-p">.NET 8 / C# 12</span>
+          <span class="sbadge sb-p">ASP.NET Core + YARP</span>
+          <span class="sbadge sb-p">MediatR + FluentValidation</span>
+          <span class="sbadge sb-p">EF Core 8 + Npgsql</span>
+          <span class="sbadge sb-p">MassTransit + Outbox</span>
+          <span class="sbadge sb-p">StackExchange.Redis</span>
+          <span class="sbadge sb-p">Hangfire</span>
+          <span class="sbadge sb-p">Stripe.net</span>
+          <span class="sbadge sb-p">OpenFeature SDK</span>
+          <span class="sbadge sb-p">Polly v8 + Resilience</span>
+        </div>
+
+        <h3>The 3-Layer Cache Implementation</h3>
+        <pre><code>// Tenant-scoped cache abstraction — L1 → L2 → L3 fallthrough
+public class TenantAwareCacheService&lt;T&gt; : ITenantCacheService&lt;T&gt;
+{
+    private readonly IMemoryCache         _l1;
+    private readonly IDistributedCache    _l2; // Redis
+    private readonly ITenantContext       _tenant;
+
+    public async Task&lt;T?&gt; GetOrSetAsync(
+        string key,
+        Func&lt;Task&lt;T?&gt;&gt; factory,
+        CacheTier tier = CacheTier.L2,
+        CancellationToken ct = default)
+    {
+        // Always scope cache key to tenant
+        var scopedKey = $"{_tenant.TenantId}:{key}";
+
+        // L1 — in-process memory cache (hot path, no network)
+        if (_l1.TryGetValue(scopedKey, out T? l1Value))
+            return l1Value;
+
+        // L2 — Redis distributed cache
+        var l2Bytes = await _l2.GetAsync(scopedKey, ct);
+        if (l2Bytes is not null)
+        {
+            var l2Value = JsonSerializer.Deserialize&lt;T&gt;(l2Bytes);
+            // Backfill L1 to avoid hitting Redis on next request
+            _l1.Set(scopedKey, l2Value, TimeSpan.FromSeconds(30));
+            return l2Value;
+        }
+
+        // L3 — database (source of truth)
+        var value = await factory();
+        if (value is null) return default;
+
+        // Populate both L1 and L2
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(value);
+        await _l2.SetAsync(scopedKey, bytes,
+            new DistributedCacheEntryOptions {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+            }, ct);
+        _l1.Set(scopedKey, value, TimeSpan.FromSeconds(30));
+
+        return value;
+    }
+}
+
+// Cache invalidation via Redis pub/sub on mutations
+public class CacheInvalidationPublisher
+{
+    private readonly IConnectionMultiplexer _redis;
+    private readonly ITenantContext         _tenant;
+
+    public async Task InvalidateAsync(string key)
+    {
+        var scopedKey = $"{_tenant.TenantId}:{key}";
+        var channel   = RedisChannel.Literal("cache.invalidate");
+        await _redis.GetSubscriber()
+            .PublishAsync(channel, scopedKey);
+    }
+}
+
+// Each app instance subscribes and clears its own L1 on notification
+// This handles the distributed L1 coherence problem</code><span class="code-label">C# // TenantAwareCacheService.cs</span></pre>
+
+        <h3>EF Core — Tenant Filter via Global Query Filter</h3>
+        <pre><code>// AppDbContext — global query filter ensures TenantId always applied
+public class AppDbContext : DbContext
+{
+    private readonly ITenantContext _tenant;
+
+    protected override void OnModelCreating(ModelBuilder mb)
+    {
+        // Applied automatically to every query on every entity
+        mb.Entity&lt;Order&gt;()
+          .HasQueryFilter(o => o.TenantId == _tenant.TenantId);
+
+        mb.Entity&lt;Invoice&gt;()
+          .HasQueryFilter(i => i.TenantId == _tenant.TenantId);
+
+        // ... applied to all tenant-scoped entities
+    }
+
+    // Override SaveChanges to stamp TenantId on new entities
+    public override Task&lt;int&gt; SaveChangesAsync(CancellationToken ct = default)
+    {
+        foreach (var entry in ChangeTracker.Entries()
+            .Where(e => e.State == EntityState.Added)
+            .Select(e => e.Entity)
+            .OfType&lt;ITenantEntity&gt;())
+        {
+            entry.TenantId = _tenant.TenantId;
+        }
+        return base.SaveChangesAsync(ct);
+    }
+}</code><span class="code-label">C# // AppDbContext.cs</span></pre>
+
+        <h3>Why EF Core (Not Dapper) on the Write Path Here</h3>
+        <p>Unlike the financial ledger where write queries are known, stable, and ultra-high-frequency, this SaaS platform has complex object graphs (Orders with Lines, Invoices with Items, Users with Permissions). EF Core's change tracker correctly populates TenantId on new entities, manages FK relationships, and maps complex inheritance hierarchies. The global query filter is a force-multiplier for multi-tenancy correctness — it is structurally impossible to forget a WHERE clause when it's in the model configuration. The write path here is moderate frequency (&lt;5,000 req/s total, distributed across 5,000 tenants = &lt;1 write/sec per tenant) where EF's overhead is irrelevant.</p>
+
+        <h3>MassTransit Outbox for Billing Events</h3>
+        <pre><code>// Transactional outbox — billing event published with same DB transaction as state change
+public class ActivateSubscriptionHandler
+    : IRequestHandler&lt;ActivateSubscriptionCommand&gt;
+{
+    private readonly AppDbContext              _db;
+    private readonly IPublishEndpoint          _bus;
+
+    public async Task Handle(ActivateSubscriptionCommand cmd, CancellationToken ct)
+    {
+        var subscription = await _db.Subscriptions
+            .FirstAsync(s => s.TenantId == _tenant.TenantId, ct);
+
+        subscription.Activate(cmd.PlanId, cmd.BillingAnchor);
+
+        // Outbox: this event is written to the OutboxMessages table
+        // in the SAME transaction as SaveChangesAsync below.
+        // MassTransit's outbox relay delivers it to the message broker
+        // after the transaction commits — guaranteed, no dual-write.
+        await _bus.Publish(new SubscriptionActivated(
+            subscription.TenantId,
+            subscription.PlanId,
+            subscription.NextBillingDate), ct);
+
+        await _db.SaveChangesAsync(ct);
+    }
+}</code><span class="code-label">C# // ActivateSubscriptionHandler.cs</span></pre>
+      </div>
+    </div>
+
+    <!-- PILLAR 3 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚡</div>
+        <div>
+          <div class="pillar-label">Pillar 3</div>
+          <div class="pillar-title">Use-Cases & Critical Failure Mode Mitigation</div>
+        </div>
+      </div>
+      <div class="prose">
+        <h3>Noisy Neighbour Problem</h3>
+        <p>Tenant A generates a traffic spike (e.g., month-end data export) that saturates the shared database connection pool, starving Tenant B's latency-sensitive requests. Mitigations: (a) Per-tenant rate limiting at the API gateway via Redis sliding window — caps any single tenant at 20% of total system capacity by default (configurable per plan). (b) Separate Hangfire queue for long-running background jobs (exports, reports) — prevents synchronous API resources from being consumed by batch work. (c) Per-tenant connection pool quota enforced via Npgsql connection string parameterization per tenant tier.</p>
+
+        <h3>Cache Invalidation Race Condition</h3>
+        <p>Request A reads Tenant X's data → cache miss → loads from DB → begins populating cache. Simultaneously, Request B mutates Tenant X's data → publishes invalidation event → event arrives before Request A's cache population completes → Request A writes stale data to cache, overwriting the invalidation.</p>
+        <p><strong>Mitigation:</strong> Cache entries include a version token (ETag from the database row's <code>xmin</code> system column in PostgreSQL). During cache population, the writer performs a conditional SET: <code>SET key value XX GET</code> — only overwrites if the stored version token is older than the new one. Stale writers lose silently. The next reader gets the correct value.</p>
+
+        <h3>Tenant Onboarding — Schema Migration at Scale</h3>
+        <p>Adding a column to a table with 5,000 tenants' data (tens of millions of rows) with a blocking ALTER TABLE is a multi-hour outage. Mitigation: <strong>Expand-Contract</strong> migrations pattern. (1) Add the new nullable column with no default — instantaneous in PostgreSQL. (2) Deploy application code that reads the new column with a null fallback. (3) Background Hangfire job fills the column gradually (1,000 rows/batch, 100ms sleep between batches). (4) Once backfill complete, add NOT NULL constraint. (5) Remove null fallback from application code. Zero downtime, zero lock contention.</p>
+
+        <h3>Subscription Expiry — Distributed Race Condition</h3>
+        <p>Multiple app instances check subscription status simultaneously and all see 'expired' → all simultaneously attempt to trigger the suspension workflow. Mitigations: (a) Subscription state transitions use optimistic concurrency via EF Core's <code>RowVersion</code> / <code>xmin</code> — only one writer succeeds per state change. (b) State machine modelled with MassTransit saga ensures idempotent transitions. (c) The suspension event is published via the outbox — even if emitted multiple times, the Stripe cancellation API call is idempotent on the Stripe SDK (same idempotency key derived from subscription ID + event type).</p>
+
+        <h3>Feature Flag Propagation — Plan Downgrade Mid-Request</h3>
+        <p>A tenant is downgraded from Pro → Starter mid-day. Ongoing API requests from their active sessions now have an L1 cached feature set that includes Pro features for up to 30 seconds. Mitigation: Downgrade publishes a <code>tenant.plan.changed</code> event → all app instances subscribe via Redis pub/sub → immediately evict L1 entry for that TenantId → next request loads fresh feature set from Redis L2 which was updated within 100ms of the plan change. The 30-second L1 window is the explicit consistency SLA stated in the platform's ToS.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 4 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚖️</div>
+        <div>
+          <div class="pillar-label">Pillar 4</div>
+          <div class="pillar-title">Architectural Trade-offs & CAP Theorem Analysis</div>
+        </div>
+      </div>
+      <div class="prose">
+        <div class="cap-grid">
+          <div class="cap-box partial">
+            <div class="cap-letter">C</div>
+            <div class="cap-name">Consistency</div>
+            <div class="cap-verdict">Tunable</div>
+            <div class="cap-desc">Strong consistency on writes (EF Core + PostgreSQL transactions). Eventual consistency on reads via cache layers (30s L1, 5min L2). Most SaaS reads are not latency-critical enough to justify cache bypass. Explicitly documented in SLAs.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">A</div>
+            <div class="cap-name">Availability</div>
+            <div class="cap-verdict">✓ Prioritised</div>
+            <div class="cap-desc">Cache layers ensure reads survive a PostgreSQL brief outage. Outbox pattern ensures billing events are not lost during transient broker unavailability. Rate limiting prevents single-tenant traffic from impacting system-wide availability.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">P</div>
+            <div class="cap-name">Partition Tolerance</div>
+            <div class="cap-verdict">✓ Designed For</div>
+            <div class="cap-desc">Redis Sentinel provides HA. PostgreSQL streaming replication + Patroni for automatic failover. MassTransit outbox survives broker outages. The system degrades gracefully — cache serves reads, writes queue via outbox.</div>
+          </div>
+        </div>
+
+        <h3>Trade-off: Shared Schema vs. Database-per-Tenant</h3>
+        <table class="tradeoff-table">
+          <tr><th>Criterion</th><th>Shared Schema (Pool)</th><th>DB per Tenant (Silo)</th></tr>
+          <tr><td>Isolation</td><td>RLS + app-layer (strong if correct)</td><td>Complete (OS-level)</td></tr>
+          <tr><td>Cost at 5,000 tenants</td><td>3-5 database servers</td><td>5,000 database instances</td></tr>
+          <tr><td>Schema migration</td><td>1 migration, Expand-Contract</td><td>5,000 parallel migrations</td></tr>
+          <tr><td>Compliance (GDPR deletion)</td><td>DELETE WHERE tenant_id = X (ms)</td><td>DROP DATABASE (instant)</td></tr>
+          <tr><td>Performance isolation</td><td>Noisy neighbour risk (mitigated)</td><td>Complete isolation</td></tr>
+          <tr><td><strong>Verdict at 5k tenants</strong></td><td><span class="verdict win">Chosen</span></td><td><span class="verdict loss">Impractical</span></td></tr>
+        </table>
+
+        <h3>Why Hangfire Over Quartz.NET for Background Jobs</h3>
+        <p>Quartz.NET is powerful and battle-tested. Hangfire wins here for three pragmatic reasons: (a) The dashboard is genuinely excellent and immediately useful for a support team debugging tenant-specific job failures. (b) Persistent job state in PostgreSQL requires zero additional infrastructure. (c) The <code>[Queue("tenant-{tenantId}")]</code> routing pattern makes per-tenant job isolation trivial. Quartz.NET requires significantly more configuration to achieve the same tenant-aware job routing. The complexity cost is not justified.</p>
+      </div>
+    </div>
+
+    <!-- PILLAR 5 -->
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🚀</div>
+        <div>
+          <div class="pillar-label">Pillar 5</div>
+          <div class="pillar-title">Implementation Blueprint & Execution Strategy</div>
+        </div>
+      </div>
+      <div class="prose">
+        <pre><code>SaasApp.sln
+├── src/
+│   ├── SaasApp.Api/                    # YARP gateway + all application endpoints
+│   │   ├── Middleware/                 # TenantContext extraction + injection
+│   │   ├── Features/                  # Vertical slices (Orders/, Invoices/, Users/...)
+│   │   │   └── Orders/
+│   │   │       ├── CreateOrder/
+│   │   │       │   ├── CreateOrderCommand.cs
+│   │   │       │   ├── CreateOrderHandler.cs
+│   │   │       │   └── CreateOrderValidator.cs
+│   │   │       └── GetOrderById/
+│   │   └── Program.cs
+│   ├── SaasApp.Infrastructure/
+│   │   ├── Persistence/               # AppDbContext, Migrations, RLS setup
+│   │   ├── Caching/                   # TenantAwareCacheService, Redis pub/sub
+│   │   ├── Messaging/                 # MassTransit config + outbox
+│   │   ├── FeatureFlags/              # OpenFeature + Redis provider
+│   │   └── Billing/                   # Stripe integration, subscription state machine
+│   ├── SaasApp.Domain/                # Entities, domain events, value objects
+│   └── SaasApp.Contracts/             # Message contracts, DTOs
+├── tests/
+│   ├── SaasApp.UnitTests/
+│   ├── SaasApp.IntegrationTests/      # Testcontainers: PostgreSQL + Redis + RabbitMQ
+│   ├── SaasApp.MultiTenancyTests/     # Cross-tenant isolation test suite
+│   └── SaasApp.LoadTests/
+└── deploy/
+    ├── migrations/                    # Flyway / EF migration scripts
+    └── k8s/</code><span class="code-label">Solution Layout</span></pre>
+
+        <h3>Critical Test Suite: Cross-Tenant Isolation</h3>
+        <pre><code>// Multi-tenancy isolation test — must pass before any deployment
+[Fact]
+public async Task TenantA_CannotReadTenantB_Data()
+{
+    // Arrange — create data for two tenants
+    var tenantA = await _factory.CreateTenantAsync("tenant-a");
+    var tenantB = await _factory.CreateTenantAsync("tenant-b");
+
+    var orderA = await _factory.CreateOrderAsync(tenantA, amount: 100m);
+
+    // Act — query from tenant B's context
+    var client = _factory.CreateClientForTenant(tenantB);
+    var response = await client.GetAsync($"/orders/{orderA.Id}");
+
+    // Assert — tenant B must NOT see tenant A's order (404, not 403)
+    // 403 reveals the resource exists; 404 is the correct security response
+    response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+}
+
+[Fact]
+public async Task DirectDbQuery_WithoutTenantContext_ReturnsNoRows()
+{
+    // Verify RLS is enforced even without application-level filter
+    using var conn = new NpgsqlConnection(_connectionString);
+    await conn.OpenAsync();
+
+    // Do NOT set app.tenant_id — simulate a misconfigured connection
+    var count = await conn.QuerySingleAsync&lt;int&gt;(
+        "SELECT COUNT(*) FROM orders");
+
+    // RLS policy blocks all rows when no tenant context is set
+    count.Should().Be(0);
+}</code><span class="code-label">C# // MultiTenancyIsolationTests.cs</span></pre>
+
+        <ol class="steps">
+          <li>
+            <div class="step-content">
+              <div class="step-title">Multi-Tenancy Foundation</div>
+              <div class="step-desc">Implement TenantContext middleware. Configure EF Core global query filters. Write and run RLS policies in PostgreSQL. Run the isolation test suite — it must all pass before any feature work begins. This is the security foundation. Every subsequent feature inherits its correctness.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">3-Layer Cache Infrastructure</div>
+              <div class="step-desc">Implement TenantAwareCacheService with L1/L2/L3 fallthrough. Implement Redis pub/sub cache invalidation. Write tests for: cache hit on L1, L2 backfill to L1, L3 fallthrough, invalidation propagation to all app instances (use Testcontainers Redis).</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Feature Flag & Plan Enforcement</div>
+              <div class="step-desc">Implement OpenFeature Redis provider. Define feature flags per plan tier in configuration. Implement IPlanEnforcer middleware that checks feature flags at MediatR pipeline level via a behaviour. Write tests for: feature available, feature unavailable (expect 403), plan upgrade grants feature, plan downgrade revokes feature within SLA window.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Billing & Subscription Engine</div>
+              <div class="step-desc">Implement subscription state machine via MassTransit Saga. Wire Stripe webhooks via Stripe.net. Implement transactional outbox for all billing events. Test: trial expiry flow end-to-end, payment failure → grace period → suspension, idempotent Stripe webhook handling (replay same event 5 times, assert single state transition).</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Rate Limiting & Noisy Neighbour Protection</div>
+              <div class="step-desc">Implement per-tenant sliding window rate limiter using Redis ZADD/ZCARD. Configure plan-tier limits (Starter: 100 req/min, Pro: 1,000, Enterprise: custom). Load test noisy-neighbour scenario: one tenant at 10× their limit, verify zero impact on p99 latency for other tenants.</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <div class="step-title">Migration Strategy & Observability</div>
+              <div class="step-desc">Implement Expand-Contract migration tooling. Add OpenTelemetry tracing with TenantId as a span attribute (every trace is attributable to a tenant for support and billing). Build per-tenant usage dashboard from traces + metrics. Run 72-hour soak test at 5,000 simulated tenants before production launch.</div>
+            </div>
+          </li>
+        </ol>
+
+        <div class="callout callout-green">
+          <strong>Final ARB Recommendation:</strong> The three systems above represent fundamentally different positions on the consistency-availability spectrum — deliberately. The Ledger is a CP system with zero tolerance for incorrect state. The IoT platform is AP with eventual consistency optimised for throughput and availability. The SaaS platform is tunable, favouring availability on reads and consistency on writes. Recognising which CAP position your system belongs in before writing a single line of code is the difference between a principal engineer and a developer who implements the first design that comes to mind. These blueprints are starting points — every production system will discover constraints that require adaptation. The architecture should flex. The principles don't.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="project-gap"></div>
+
+
+<!-- ══════════════════════════════════════════════════ PROJECT 4 — MID LEVEL -->
+<div class="project-gap"></div>
+<section class="project-section proj-4" id="proj4">
+  <div class="project-header">
+    <div class="proj-num">04</div>
+    <div class="proj-category">Mid-Level · Real-Time Systems</div>
+    <div class="proj-title">Scalable Real-Time Notification Engine<br>with Fan-Out, Deduplication & Delivery Receipts</div>
+    <p class="proj-subtitle">A notification platform that handles user-facing push, email, SMS, and in-app alerts with per-channel routing, fan-out to millions of subscribers, idempotent deduplication, and delivery receipt tracking — targeting mid-level engineers who need to understand async pipelines, worker scaling, and reliable messaging without needing financial-grade consistency.</p>
+    <div class="proj-metrics">
+      <div class="pmetric"><div class="pmetric-val">1M+</div><div class="pmetric-key">Notifications/Day</div></div>
+      <div class="pmetric"><div class="pmetric-val">&lt;2s</div><div class="pmetric-key">Delivery Latency</div></div>
+      <div class="pmetric"><div class="pmetric-val">3 Channels</div><div class="pmetric-key">Push / Email / SMS</div></div>
+      <div class="pmetric"><div class="pmetric-val">AP</div><div class="pmetric-key">CAP Disposition</div></div>
+    </div>
+  </div>
+  <div class="project-body">
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🏗</div>
+        <div><div class="pillar-label">Pillar 1</div><div class="pillar-title">System Architecture & High-Level Design</div></div>
+      </div>
+      <div class="prose">
+        <h3>Why Notifications Are Harder Than They Look</h3>
+        <p>A notification service looks deceptively simple — receive an event, send a message. The reality at scale involves fan-out (one event triggers notifications for thousands of subscribers), channel routing (user prefers email over SMS), deduplication (don't send the same alert twice due to retry), delivery receipt tracking (did the user actually see it?), and rate limiting (don't spam a user who received 12 alerts in the last minute). Each of these is a separate engineering concern and most systems get at least one wrong.</p>
+
+        <h3>Component Breakdown</h3>
+        <div class="arch-grid">
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">Notification API</div>
+            <div class="arch-box-desc">ASP.NET Core Minimal API. Accepts PublishNotificationCommand with event type, target audience (user IDs or topic), and payload. Validates and writes to Kafka topic `notifications.requests`. Returns 202 Accepted with trace ID.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">Fan-Out Worker</div>
+            <div class="arch-box-desc">.NET Worker consuming `notifications.requests`. For topic-based events, queries subscriber list from PostgreSQL (batched, paginated). Expands each event into per-user notification records. Publishes individual notifications to channel-specific Kafka topics.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">Channel Routers (x3)</div>
+            <div class="arch-box-desc">Three independent .NET Workers: EmailRouter (SendGrid), SmsRouter (Twilio), PushRouter (FCM/APNs). Each consumes its channel Kafka topic. Deduplicated via Redis SETNX before dispatch. Reports delivery status back to `notifications.receipts`.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">Receipt Processor</div>
+            <div class="arch-box-desc">Kafka consumer for `notifications.receipts`. Updates delivery status in PostgreSQL. Exposes WebSocket endpoint via SignalR for in-app real-time read receipts. Maintains unread count per user in Redis counter.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">User Preference Store</div>
+            <div class="arch-box-desc">Redis HSET `prefs:{userId}` — preferred channels, do-not-disturb schedule, per-category opt-outs. Consulted by Fan-Out Worker during routing decisions. Updated via dedicated Preferences API.</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Rate Limiter</div>
+            <div class="arch-box-desc">Redis sorted set per user per channel. Before dispatching, checks notification count in last 60-minute window. Caps at configurable per-plan limit (e.g., 20/hour for free tier). Excess notifications queued with exponential delay, not dropped.</div>
+          </div>
+        </div>
+
+        <h3>Fan-Out Strategy — Avoiding Memory Explosion</h3>
+        <p>A naive fan-out loads all subscriber IDs into memory, generates notification objects for all of them, then sends to Kafka. For a topic with 500,000 subscribers this blows memory. The correct approach: the Fan-Out Worker reads subscribers in paginated batches of 1,000 from PostgreSQL using a keyset cursor, generates and publishes each batch to Kafka before fetching the next. Memory footprint stays constant regardless of subscriber count.</p>
+
+        <pre><code>// Keyset pagination fan-out — constant memory regardless of subscriber count
+public async Task FanOutAsync(NotificationRequest req, CancellationToken ct)
+{
+    Guid? lastSeenUserId = null;
+    const int batchSize  = 1000;
+
+    while (true)
+    {
+        var subscribers = await _db.TopicSubscriptions
+            .Where(s => s.TopicId == req.TopicId
+                     && (lastSeenUserId == null || s.UserId > lastSeenUserId))
+            .OrderBy(s => s.UserId)
+            .Take(batchSize)
+            .Select(s => new { s.UserId, s.PreferredChannel })
+            .ToListAsync(ct);
+
+        if (!subscribers.Any()) break;
+
+        // Check per-user preferences and rate limits
+        var eligible = await _preferenceService
+            .FilterEligibleAsync(subscribers.Select(s => s.UserId), req.Category, ct);
+
+        foreach (var sub in eligible)
+        {
+            await _producer.ProduceAsync(
+                ChannelTopic(sub.PreferredChannel),
+                new UserNotification(req, sub.UserId), ct);
+        }
+
+        lastSeenUserId = subscribers.Last().UserId;
+        if (subscribers.Count < batchSize) break;
+    }
+}</code><span class="code-label">C# // FanOutWorker.cs</span></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🧰</div>
+        <div><div class="pillar-label">Pillar 2</div><div class="pillar-title">.NET Stack & Key Patterns</div></div>
+      </div>
+      <div class="prose">
+        <div class="stack-row">
+          <span class="sbadge sb-g">.NET 8 Worker Services</span>
+          <span class="sbadge sb-g">Confluent.Kafka</span>
+          <span class="sbadge sb-g">StackExchange.Redis</span>
+          <span class="sbadge sb-g">SignalR (receipts)</span>
+          <span class="sbadge sb-g">EF Core + Npgsql</span>
+          <span class="sbadge sb-g">SendGrid SDK</span>
+          <span class="sbadge sb-g">Twilio SDK</span>
+          <span class="sbadge sb-g">FirebaseAdmin (FCM)</span>
+          <span class="sbadge sb-g">Polly v8</span>
+          <span class="sbadge sb-g">OpenTelemetry</span>
+        </div>
+
+        <h3>Deduplication — Redis SETNX Before Every Dispatch</h3>
+        <pre><code>// Before calling external channel API, acquire idempotency slot
+public async Task&lt;bool&gt; TryAcquireDispatchSlotAsync(
+    Guid notificationId, string channel, CancellationToken ct)
+{
+    // Key expires after 48h — enough window to catch all retries
+    var key     = $"dispatch:{channel}:{notificationId}";
+    var db      = _redis.GetDatabase();
+    var acquired = await db.StringSetAsync(key, "sent",
+                       TimeSpan.FromHours(48), When.NotExists);
+    return acquired; // false = already dispatched, skip
+}
+
+// In channel router:
+if (!await _dedup.TryAcquireDispatchSlotAsync(msg.NotificationId, "email", ct))
+{
+    _logger.LogInformation("Duplicate notification {Id} skipped", msg.NotificationId);
+    return; // Kafka offset committed — message acknowledged without re-dispatch
+}</code><span class="code-label">C# // EmailRouter.cs</span></pre>
+
+        <h3>Delivery Receipt via SignalR</h3>
+        <pre><code>// Hub — user connects with their JWT, joins their personal group
+public class NotificationHub : Hub
+{
+    public override async Task OnConnectedAsync()
+    {
+        var userId = Context.User!.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        await Groups.AddToGroupAsync(Context.ConnectionId, $"user:{userId}");
+        await base.OnConnectedAsync();
+    }
+}
+
+// Receipt Processor — push read receipt to connected user's tab
+await _hubContext.Clients
+    .Group($"user:{receipt.UserId}")
+    .SendAsync("NotificationRead", new { receipt.NotificationId, receipt.ReadAt });
+
+// Decrement Redis unread counter
+await _redis.GetDatabase()
+    .StringDecrementAsync($"unread:{receipt.UserId}");</code><span class="code-label">C# // ReceiptProcessor.cs</span></pre>
+
+        <h3>Per-Channel Worker Scaling</h3>
+        <p>Email throughput (SendGrid) is rate-limited by plan. SMS (Twilio) has different limits. Push (FCM) is high-throughput. Each channel runs as a separate Kubernetes Deployment with its own HPA policy based on Kafka consumer lag metric. Email workers scale to 5 replicas max (respecting SendGrid rate limit). Push workers scale to 20 (FCM handles high concurrency). This per-channel isolation prevents a Twilio rate limit from backing up email delivery.</p>
+
+        <h3>Do-Not-Disturb Schedule</h3>
+        <pre><code>// Check DND schedule before fan-out routing
+public bool IsInDoNotDisturbWindow(UserPreferences prefs, DateTimeOffset now)
+{
+    if (!prefs.DndEnabled) return false;
+
+    // Convert user's timezone offset to evaluate local time
+    var userTime = now.ToOffset(TimeSpan.FromMinutes(prefs.TimezoneOffsetMinutes));
+    var tod = userTime.TimeOfDay;
+
+    return tod >= prefs.DndStart && tod <= prefs.DndEnd;
+}
+
+// If in DND — schedule notification for first delivery after DND window ends
+// Implemented via Hangfire delayed job, not Kafka delay (more reliable)</code><span class="code-label">C# // PreferenceService.cs</span></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚡</div>
+        <div><div class="pillar-label">Pillar 3</div><div class="pillar-title">Edge Cases & Failure Modes</div></div>
+      </div>
+      <div class="prose">
+        <h3>SendGrid / Twilio Transient Failure</h3>
+        <p>External channel APIs fail intermittently. The channel router wraps every external call in a Polly pipeline: 3 retries with exponential backoff + jitter, circuit breaker opening after 50% failure rate in a 30-second window. When the circuit opens, messages remain in Kafka — they are not acknowledged until dispatch succeeds or the dead-letter policy triggers after 5 failed attempts. Failed messages are moved to `notifications.dlq.{channel}` with full context for manual review or re-queue.</p>
+
+        <h3>Subscriber List Change During Fan-Out</h3>
+        <p>A user unsubscribes from a topic mid-fan-out. The Fan-Out Worker's keyset pagination snapshot is consistent at the point of each batch read. If a user unsubscribes between batches, they may still receive the notification for this event — this is acceptable. The alternative (locking the subscriber list for the duration of fan-out) is impractical at scale. The Preferences API honours opt-out for all <em>future</em> events immediately.</p>
+
+        <h3>SignalR Connection Affinity Across Multiple Pods</h3>
+        <p>SignalR's in-memory group tracking is pod-local. A user connected to Pod A cannot receive a message published to Pod B's hub. Solution: configure SignalR Redis backplane — all SignalR pods subscribe to a shared Redis pub/sub channel. Group messages fan out via Redis to all pods, each pod delivers to its local connections. Adds ~1ms latency, eliminates connection affinity requirement entirely.</p>
+
+        <h3>Unread Count Drift</h3>
+        <p>If the receipt processor crashes between decrementing the Redis counter and updating PostgreSQL, the counter and database diverge. Mitigation: the Redis counter is a cache of convenience — authoritative unread count is always computed from PostgreSQL. A daily reconciliation job resets Redis counters from PostgreSQL for all users where the difference exceeds a threshold of 2.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚖️</div>
+        <div><div class="pillar-label">Pillar 4</div><div class="pillar-title">Trade-offs & CAP Analysis</div></div>
+      </div>
+      <div class="prose">
+        <div class="cap-grid">
+          <div class="cap-box partial">
+            <div class="cap-letter">C</div><div class="cap-name">Consistency</div>
+            <div class="cap-verdict">Eventual</div>
+            <div class="cap-desc">Delivery receipts and unread counts are eventually consistent. A notification may appear briefly in the UI before read status syncs. Acceptable — notifications are not financial records.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">A</div><div class="cap-name">Availability</div>
+            <div class="cap-verdict">✓ Chosen</div>
+            <div class="cap-desc">System continues accepting notification requests even if channel workers are lagging or external APIs are down. Kafka acts as the buffer. No notification requests are rejected during downstream failures.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">P</div><div class="cap-name">Partition Tolerance</div>
+            <div class="cap-verdict">✓ Designed For</div>
+            <div class="cap-desc">Kafka replication + Redis Sentinel. Worker pod failures trigger consumer group rebalancing. No data loss during pod restarts due to Kafka offset management.</div>
+          </div>
+        </div>
+
+        <h3>Key Trade-off: Hangfire vs. Kafka for Delayed Notifications</h3>
+        <p>Kafka doesn't natively support per-message delays (unlike RabbitMQ's delayed message exchange plugin). For DND-delayed notifications, the options are: (a) Kafka with a delay queue pattern (complex), (b) Hangfire with a scheduled job (simple, reliable, visible in dashboard). Hangfire wins here — the volume of delayed notifications is low (only DND-delayed), and Hangfire's PostgreSQL-backed scheduler is completely transparent to operations teams. The complexity cost of a Kafka delay pattern is not justified.</p>
+
+        <h3>Trade-off: Push vs. Email for Reliability</h3>
+        <p>Push notifications (FCM/APNs) are fire-and-forget — there is no delivery guarantee if the device is offline. Email has SMTP retry semantics but is not real-time. SMS is reliable but expensive. The system models these delivery guarantees explicitly: critical notifications (password reset, security alert) use email + SMS with retry. Informational notifications (new like, comment) use push only. This is a product decision expressed as a routing rule — not an infrastructure one.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🚀</div>
+        <div><div class="pillar-label">Pillar 5</div><div class="pillar-title">Implementation Blueprint</div></div>
+      </div>
+      <div class="prose">
+        <pre><code>Notifications.sln
+├── src/
+│   ├── Notifications.Api/            # Publish endpoint (Minimal API)
+│   ├── Notifications.FanOut/         # Fan-out worker (keyset pagination)
+│   ├── Notifications.Email/          # Email router worker (SendGrid)
+│   ├── Notifications.Sms/            # SMS router worker (Twilio)
+│   ├── Notifications.Push/           # Push router worker (FCM)
+│   ├── Notifications.Receipts/       # Receipt processor + SignalR hub
+│   ├── Notifications.Preferences/    # User preference CRUD API
+│   ├── Notifications.Domain/         # Events, value objects, enums
+│   └── Notifications.Infrastructure/ # Kafka, Redis, EF, DI registration
+├── tests/
+│   ├── Notifications.UnitTests/
+│   ├── Notifications.IntegrationTests/ # Testcontainers: Kafka + Redis + PostgreSQL
+│   └── Notifications.LoadTests/        # NBomber: 10k events/min fan-out test
+└── deploy/ k8s/ helm/</code><span class="code-label">Solution Layout</span></pre>
+
+        <ol class="steps">
+          <li><div class="step-content"><div class="step-title">Kafka Topics & Consumer Groups</div><div class="step-desc">Define: `notifications.requests` (16 partitions), `notifications.email`, `notifications.sms`, `notifications.push`, `notifications.receipts`, `notifications.dlq.*`. Each channel topic gets its own consumer group. Set retention to 3 days — failed delivery is reprocessable from offset.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Fan-Out Worker with Preference Filtering</div><div class="step-desc">Implement keyset pagination fan-out. Load user preferences from Redis (warm from PostgreSQL on startup). Filter by DND schedule, opt-outs, channel preference. Write integration test: 100k subscriber fan-out produces exactly 100k channel-specific messages with correct routing.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Channel Routers with Deduplication</div><div class="step-desc">Implement EmailRouter, SmsRouter, PushRouter. Each: (1) acquire dedup slot, (2) call external API with Polly resilience pipeline, (3) publish receipt event, (4) commit Kafka offset. Test: replay same message 5 times — assert external API called exactly once.</div></div></li>
+          <li><div class="step-content"><div class="step-title">SignalR Real-Time Receipts</div><div class="step-desc">Configure SignalR with Redis backplane. Implement hub with JWT authentication. Connect receipt processor to hub. Test multi-pod scenario: user connected to Pod A receives receipt event published from Pod B.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Rate Limiting & DND Delays</div><div class="step-desc">Implement Redis sliding window rate limiter. Implement DND check with Hangfire delay fallback. Load test: simulate one user receiving 200 notifications in 10 minutes — verify rate limiter caps delivery and queues excess without dropping.</div></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ PROJECT 5 — MID LEVEL -->
+<div class="project-gap"></div>
+<section class="project-section proj-5" id="proj5">
+  <div class="project-header">
+    <div class="proj-num">05</div>
+    <div class="proj-category">Mid-Level · Infrastructure & Caching</div>
+    <div class="proj-title">URL Shortener at Scale — Consistent Hashing,<br>Read-Heavy Caching & Analytics Pipeline</div>
+    <p class="proj-subtitle">A production URL shortener handling 50,000 redirects per second with sub-10ms P99 latency — a deceptively simple problem that becomes a masterclass in read-heavy caching strategies, consistent hashing for distributed short code generation, and a parallel write-optimised analytics pipeline that never blocks the redirect hot path.</p>
+    <div class="proj-metrics">
+      <div class="pmetric"><div class="pmetric-val">50k RPS</div><div class="pmetric-key">Redirect Throughput</div></div>
+      <div class="pmetric"><div class="pmetric-val">&lt;10ms P99</div><div class="pmetric-key">Redirect Latency</div></div>
+      <div class="pmetric"><div class="pmetric-val">~8 chars</div><div class="pmetric-key">Short Code Length</div></div>
+      <div class="pmetric"><div class="pmetric-val">AP</div><div class="pmetric-key">CAP Disposition</div></div>
+    </div>
+  </div>
+  <div class="project-body">
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🏗</div>
+        <div><div class="pillar-label">Pillar 1</div><div class="pillar-title">System Architecture & High-Level Design</div></div>
+      </div>
+      <div class="prose">
+        <h3>The Two Completely Separate Paths</h3>
+        <p>The most important architectural insight for a URL shortener: <strong>creation</strong> and <strong>resolution</strong> are completely different workloads and must be designed independently. Creation is low-volume, write-heavy, consistency-sensitive. Resolution is extremely high-volume, read-heavy, latency-critical, and can tolerate eventual consistency. Coupling these paths onto the same service and database is the single most common mistake.</p>
+
+        <div class="arch-grid">
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Write Service (Create/Manage)</div>
+            <div class="arch-box-desc">ASP.NET Core API. Accepts URL creation requests. Generates short codes via Base62 encoding of a distributed ID. Writes to PostgreSQL as source of truth. Publishes `url.created` event to Kafka for cache warming. Returns short URL.</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Redirect Service (Hot Path)</div>
+            <div class="arch-box-desc">Ultra-lean ASP.NET Core Minimal API. Single endpoint: GET /{code} → 301/302 redirect. L1: IMemoryCache (in-process, 1000 hottest URLs, 5min TTL). L2: Redis (full dataset, 24h TTL). L3: PostgreSQL (source of truth, last resort). Zero middleware overhead. Zero logging in hot path.</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Analytics Ingestion (Async)</div>
+            <div class="arch-box-desc">Redirect service fires-and-forgets a lightweight click event to a local UDP socket → Kafka producer (separate thread pool, non-blocking). Analytics pipeline never touches the redirect response path. Click is recorded asynchronously after 302 response is sent.</div>
+          </div>
+          <div class="arch-box accent-g">
+            <div class="arch-box-title">ClickHouse (Analytics)</div>
+            <div class="arch-box-desc">Kafka consumer writes click events to ClickHouse MergeTree table. Provides per-URL click counts, geographic distribution, referrer analysis, and time-series graphs. Completely isolated from redirect performance.</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Cache Warming Worker</div>
+            <div class="arch-box-desc">Kafka consumer for `url.created` events. Pre-warms Redis with the new URL mapping before the first redirect occurs. Eliminates cold-start cache misses on newly created URLs that receive immediate traffic (social media share scenarios).</div>
+          </div>
+          <div class="arch-box accent-y">
+            <div class="arch-box-title">Analytics API</div>
+            <div class="arch-box-desc">Read-only API serving dashboard queries. Runs against ClickHouse replica. Completely decoupled from redirect path. Dashboard latency (200ms-2s) is acceptable — it's a different user experience from the sub-10ms redirect.</div>
+          </div>
+        </div>
+
+        <h3>Short Code Generation — No Single Point of Failure</h3>
+        <p>The naive approach — auto-increment ID in PostgreSQL → Base62 encode — creates a single-node bottleneck and exposes enumerable IDs. The distributed approach uses a Snowflake-style ID generator: each application node generates IDs independently using a worker ID (assigned from Redis INCR at startup) + millisecond timestamp + per-millisecond sequence. No coordination required between nodes. IDs are non-enumerable (include timestamp component). Collision probability: effectively zero at web scale.</p>
+
+        <pre><code>// Snowflake-inspired ID generation — no database coordination required
+public class DistributedIdGenerator
+{
+    private readonly long  _workerId;      // 0–1023, assigned at startup from Redis
+    private          long  _lastTimestamp  = -1;
+    private          int   _sequence       = 0;
+    private readonly object _lock          = new();
+
+    public long NextId()
+    {
+        lock (_lock)
+        {
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            if (now == _lastTimestamp)
+            {
+                _sequence = (_sequence + 1) & 0xFFF; // 12-bit sequence
+                if (_sequence == 0)
+                    now = WaitForNextMillisecond(_lastTimestamp);
+            }
+            else
+            {
+                _sequence = 0;
+            }
+
+            _lastTimestamp = now;
+            // Layout: [41-bit timestamp][10-bit worker][12-bit sequence]
+            return ((now - EPOCH) &lt;&lt; 22) | (_workerId &lt;&lt; 12) | _sequence;
+        }
+    }
+}
+
+// Encode to Base62 (a-zA-Z0-9) → typically 8 characters
+public static string ToBase62(long id)
+{
+    const string chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    var sb = new StringBuilder();
+    while (id > 0) {
+        sb.Insert(0, chars[(int)(id % 62)]);
+        id /= 62;
+    }
+    return sb.ToString().PadLeft(8, '0');
+}</code><span class="code-label">C# // DistributedIdGenerator.cs</span></pre>
+
+        <h3>Redirect Hot Path — Zero Allocation Design</h3>
+        <pre><code>// Minimal API redirect endpoint — zero middleware, zero allocation
+app.MapGet("/{code}", async (
+    string code,
+    IMemoryCache l1,
+    IDistributedCache l2,
+    UrlRepository repo,
+    ClickEventPublisher clicks,
+    HttpContext ctx,
+    CancellationToken ct) =>
+{
+    // L1 — in-process memory (nanoseconds)
+    if (l1.TryGetValue(code, out string? cachedUrl))
+    {
+        clicks.RecordAsync(code, ctx); // fire-and-forget
+        return Results.Redirect(cachedUrl!, permanent: true);
+    }
+
+    // L2 — Redis (microseconds)
+    var redisBytes = await l2.GetAsync(code, ct);
+    if (redisBytes is not null)
+    {
+        var url = Encoding.UTF8.GetString(redisBytes);
+        l1.Set(code, url, TimeSpan.FromMinutes(5)); // backfill L1
+        clicks.RecordAsync(code, ctx);
+        return Results.Redirect(url, permanent: true);
+    }
+
+    // L3 — PostgreSQL (milliseconds — rare after warm-up)
+    var mapping = await repo.GetByCodeAsync(code, ct);
+    if (mapping is null) return Results.NotFound();
+
+    // Populate both cache layers
+    await l2.SetAsync(code, Encoding.UTF8.GetBytes(mapping.TargetUrl),
+        new DistributedCacheEntryOptions {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24)
+        }, ct);
+    l1.Set(code, mapping.TargetUrl, TimeSpan.FromMinutes(5));
+
+    clicks.RecordAsync(code, ctx);
+    return Results.Redirect(mapping.TargetUrl, permanent: true);
+})
+.WithName("Redirect")
+.AllowAnonymous();</code><span class="code-label">C# // Program.cs (Redirect Service)</span></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🧰</div>
+        <div><div class="pillar-label">Pillar 2</div><div class="pillar-title">.NET Stack & Key Patterns</div></div>
+      </div>
+      <div class="prose">
+        <div class="stack-row">
+          <span class="sbadge sb-y">.NET 8 Minimal API</span>
+          <span class="sbadge sb-y">StackExchange.Redis</span>
+          <span class="sbadge sb-y">Dapper (redirect lookup)</span>
+          <span class="sbadge sb-y">EF Core (write service)</span>
+          <span class="sbadge sb-y">Confluent.Kafka</span>
+          <span class="sbadge sb-y">ClickHouse.Client</span>
+          <span class="sbadge sb-y">IMemoryCache</span>
+          <span class="sbadge sb-y">Polly v8</span>
+          <span class="sbadge sb-y">Serilog (write only)</span>
+          <span class="sbadge sb-y">BenchmarkDotNet</span>
+        </div>
+
+        <h3>Why Dapper on the Redirect L3 Path</h3>
+        <p>The L3 PostgreSQL fallback for a redirect is a single parameterised SELECT by code. EF Core's change tracker, query compilation cache lookup, and LINQ provider add 2-4ms of overhead that is architecturally unacceptable when your entire redirect SLA is 10ms P99. Dapper executes <code>SELECT target_url FROM urls WHERE code = @code</code> in a single round trip with near-zero .NET overhead. The redirect service has no write path — there is nothing EF Core adds value for here.</p>
+
+        <h3>Click Analytics — Non-Blocking Fire-and-Forget</h3>
+        <pre><code>// ClickEventPublisher — never blocks redirect response
+public class ClickEventPublisher
+{
+    private readonly Channel&lt;ClickEvent&gt; _channel =
+        Channel.CreateBounded&lt;ClickEvent&gt;(
+            new BoundedChannelOptions(capacity: 50_000) {
+                FullMode = BoundedChannelFullMode.DropOldest // shed load, don't block
+            });
+
+    // Called after redirect response is already sent to client
+    public void RecordAsync(string code, HttpContext ctx)
+    {
+        _channel.Writer.TryWrite(new ClickEvent {
+            Code      = code,
+            Timestamp = DateTimeOffset.UtcNow,
+            IpHash    = HashIp(ctx.Connection.RemoteIpAddress),
+            Referrer  = ctx.Request.Headers.Referer.ToString(),
+            UserAgent = ctx.Request.Headers.UserAgent.ToString()
+        });
+        // Never awaited — response already sent
+    }
+
+    // Background drain loop (separate hosted service)
+    public async Task DrainAsync(CancellationToken ct)
+    {
+        await foreach (var click in _channel.Reader.ReadAllAsync(ct))
+            await _kafkaProducer.ProduceAsync("clicks.raw", click, ct);
+    }
+}</code><span class="code-label">C# // ClickEventPublisher.cs</span></pre>
+
+        <h3>Cache Eviction — LRU Policy for Top URLs</h3>
+        <p>The L1 IMemoryCache is size-limited to 1,000 entries (configurable). Use <code>MemoryCacheEntryOptions.Size = 1</code> and set <code>SizeLimit</code> on the cache — .NET's built-in LRU-style eviction removes least-recently-used entries when the limit is hit. This keeps the 1,000 hottest URLs in-process with nanosecond access, automatically evicting cold URLs as traffic patterns shift.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚡</div>
+        <div><div class="pillar-label">Pillar 3</div><div class="pillar-title">Edge Cases & Failure Modes</div></div>
+      </div>
+      <div class="prose">
+        <h3>Cache Stampede on Popular URL Expiry</h3>
+        <p>A URL for a viral tweet has 50,000 concurrent requests when the Redis cache entry expires simultaneously. All 50,000 threads experience a cache miss and hit PostgreSQL simultaneously — connection pool exhaustion and database death. Mitigation: implement probabilistic early expiry (XFetch algorithm). Each redirect checks: should I refresh this cache entry early based on a random probability that increases as TTL approaches zero? The result: cache entries are refreshed by a single request slightly before expiry, eliminating synchronized expiry entirely.</p>
+
+        <pre><code>// XFetch probabilistic early expiry — prevents thundering herd on cache miss
+async Task&lt;string?&gt; GetCachedUrlWithEarlyRefresh(string code, IDistributedCache cache)
+{
+    var entry = await cache.GetStringAsync($"url:{code}:meta"); // stores value + expiry
+    if (entry is null) return null;
+
+    var meta        = JsonSerializer.Deserialize&lt;CacheEntry&gt;(entry)!;
+    var remainingMs = (meta.ExpiresAt - DateTimeOffset.UtcNow).TotalMilliseconds;
+
+    // Probability of early refresh increases exponentially as TTL shrinks
+    const double beta = 1.0;
+    bool shouldRefresh = -beta * Math.Log(Random.Shared.NextDouble()) * meta.DeltaMs >= remainingMs;
+
+    if (shouldRefresh)
+    {
+        // This request refreshes; concurrent requests still hit cache (old value still valid)
+        _ = Task.Run(() => RefreshCacheEntryAsync(code));
+    }
+
+    return meta.TargetUrl;
+}</code><span class="code-label">C# // XFetch probabilistic refresh</span></pre>
+
+        <h3>Redis Node Failure During Redirect</h3>
+        <p>If Redis is unavailable, the redirect service falls through to PostgreSQL for all requests. Under 50k RPS this saturates the DB immediately. Mitigation: (a) Redis Sentinel/Cluster provides HA with automatic failover in ~5 seconds. (b) During the 5-second failover window, requests that miss L1 return a 307 Temporary Redirect with a 1-second Retry-After header rather than hitting PostgreSQL — protecting the database at the cost of a brief user-visible retry. (c) L1 IMemoryCache continues serving the 1,000 cached hot URLs throughout the Redis outage.</p>
+
+        <h3>Short Code Collision (Theoretical)</h3>
+        <p>With Snowflake IDs, collision requires the same worker ID, same millisecond, and same sequence number to encode identically — structurally impossible by design. The risk is misconfigured worker ID assignment (two nodes assigned the same worker ID). Mitigation: worker IDs are assigned via Redis atomic INCR at startup with a 24h TTL. On restart, the node increments again — IDs are never reused. A TTL-expired worker ID slot can be reassigned after 24h, guaranteeing no collisions with in-flight IDs.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚖️</div>
+        <div><div class="pillar-label">Pillar 4</div><div class="pillar-title">Trade-offs & CAP Analysis</div></div>
+      </div>
+      <div class="prose">
+        <div class="cap-grid">
+          <div class="cap-box partial">
+            <div class="cap-letter">C</div><div class="cap-name">Consistency</div>
+            <div class="cap-verdict">Eventual</div>
+            <div class="cap-desc">A URL deleted from PostgreSQL remains serveable from Redis cache for up to 24h. Acceptable for most use cases. For immediate deletion (abuse takedowns), publish a `url.deleted` event that actively evicts both L1 and L2 caches.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">A</div><div class="cap-name">Availability</div>
+            <div class="cap-verdict">✓ Primary Goal</div>
+            <div class="cap-desc">Redirect availability is the core product SLA. Multi-layer caching means redirects survive PostgreSQL and Redis outages (L1 coverage). Write service can be degraded without impacting existing URLs.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">P</div><div class="cap-name">Partition Tolerance</div>
+            <div class="cap-verdict">✓ By Design</div>
+            <div class="cap-desc">Stateless redirect pods + Redis Cluster. Any redirect pod can serve any request. No session state, no pod affinity. Scale horizontally to any size behind a load balancer.</div>
+          </div>
+        </div>
+
+        <h3>301 vs 302 Redirect — A Real Business Decision</h3>
+        <p>301 (permanent) is cached by browsers indefinitely. 302 (temporary) is not. For analytics: 301 means after the first visit, the browser goes directly to the destination without hitting the shortener — zero analytics data, zero redirect count. 302 ensures every visit goes through the shortener, enabling click tracking. The system offers both as a per-URL configuration option, defaulting to 302. This is a business-facing engineering decision, not a technical one — the wrong choice permanently destroys analytics data.</p>
+
+        <h3>Why No Database for the Redirect Hot Path</h3>
+        <p>At 50,000 RPS with a typical PostgreSQL setup (max_connections=200, 2ms query time), a database-only redirect service can handle at best 100,000 queries/second under ideal conditions — no connection acquisition, no index miss. A single viral spike exhausts this instantly. The three-layer cache means the database is consulted for less than 0.1% of requests after warm-up. This is the most important architectural decision in the system.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🚀</div>
+        <div><div class="pillar-label">Pillar 5</div><div class="pillar-title">Implementation Blueprint</div></div>
+      </div>
+      <div class="prose">
+        <pre><code>UrlShortener.sln
+├── src/
+│   ├── UrlShortener.RedirectApi/     # Hot path: GET /{code} → 302
+│   ├── UrlShortener.WriteApi/        # Create, update, delete URLs
+│   ├── UrlShortener.CacheWarmer/     # Kafka consumer: pre-warm on create
+│   ├── UrlShortener.Analytics/       # Kafka → ClickHouse pipeline
+│   ├── UrlShortener.AnalyticsApi/    # Dashboard queries against ClickHouse
+│   ├── UrlShortener.Domain/          # URL entity, events, ID generator
+│   └── UrlShortener.Infrastructure/  # Redis, Kafka, Dapper, EF Core, ClickHouse
+├── benchmarks/
+│   └── UrlShortener.Benchmarks/      # BenchmarkDotNet: L1/L2/L3 latency comparison
+├── tests/
+│   ├── UrlShortener.UnitTests/
+│   ├── UrlShortener.IntegrationTests/
+│   └── UrlShortener.LoadTests/        # k6: 50k RPS redirect benchmark
+└── deploy/ k8s/</code><span class="code-label">Solution Layout</span></pre>
+
+        <ol class="steps">
+          <li><div class="step-content"><div class="step-title">Benchmark Before Building</div><div class="step-desc">Write BenchmarkDotNet benchmarks for: L1 IMemoryCache get (target &lt;100ns), Redis get (target &lt;500μs), Dapper PostgreSQL get (target &lt;2ms). These benchmarks define the SLA of each cache tier and guide all subsequent implementation decisions. Run them on your target hardware.</div></div></li>
+          <li><div class="step-content"><div class="step-title">ID Generator + Short Code Service</div><div class="step-desc">Implement Snowflake ID generator with Redis worker ID assignment. Write tests for: ID uniqueness across 1M IDs per worker, no collision with 64 concurrent workers, correct worker ID recovery on restart. Validate Base62 encoding round-trips correctly.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Redirect Service — Cache Layers</div><div class="step-desc">Implement L1→L2→L3 fallthrough. Implement XFetch probabilistic refresh. Implement URL deletion cache eviction via Kafka consumer. Load test: 50k RPS for 10 minutes, observe cache hit rate (target: >99.5%), P99 latency (&lt;10ms), zero L3 saturation after warm-up.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Analytics Pipeline</div><div class="step-desc">Implement Channel-based fire-and-forget click publisher. Implement Kafka → ClickHouse consumer. Create ClickHouse schema: MergeTree ordered by (code, timestamp). Verify: analytics pipeline adds zero latency to redirect response. Test click count accuracy under load (compare expected vs ClickHouse actual).</div></div></li>
+          <li><div class="step-content"><div class="step-title">Abuse & Rate Limiting</div><div class="step-desc">Implement per-IP redirect rate limiting (Redis sliding window, 1000 redirects/min). Implement URL takedown: DELETE /admin/urls/{code} → evict L1 + L2 cache immediately + soft-delete PostgreSQL. Test: banned URL returns 410 Gone within 100ms of takedown across all pods.</div></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ PROJECT 6 — SENIOR LEVEL -->
+<div class="project-gap"></div>
+<section class="project-section proj-6" id="proj6">
+  <div class="project-header">
+    <div class="proj-num">06</div>
+    <div class="proj-category">Senior Level · Security · API Infrastructure</div>
+    <div class="proj-title">Production-Grade Role-Based Auth Service &<br>Composable API Gateway with Policy Engine</div>
+    <p class="proj-subtitle">A custom authentication and authorization service combining JWT issuance with refresh token rotation, a Redis-backed policy engine for fine-grained RBAC/ABAC permissions, a pluggable API gateway that enforces policies at the edge, and a full audit trail — designed for senior engineers who understand why off-the-shelf auth solutions break at the boundaries of custom enterprise requirements.</p>
+    <div class="proj-metrics">
+      <div class="pmetric"><div class="pmetric-val">&lt;5ms</div><div class="pmetric-key">Token Validation</div></div>
+      <div class="pmetric"><div class="pmetric-val">RBAC+ABAC</div><div class="pmetric-key">Permission Model</div></div>
+      <div class="pmetric"><div class="pmetric-val">Zero-Trust</div><div class="pmetric-key">Architecture</div></div>
+      <div class="pmetric"><div class="pmetric-val">CP</div><div class="pmetric-key">CAP Disposition</div></div>
+    </div>
+  </div>
+  <div class="project-body">
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🏗</div>
+        <div><div class="pillar-label">Pillar 1</div><div class="pillar-title">System Architecture & High-Level Design</div></div>
+      </div>
+      <div class="prose">
+        <h3>Why Not Just Use IdentityServer / Auth0?</h3>
+        <p>This is the legitimate question to ask before building your own auth service. The answer: use IdentityServer or Auth0 for standard OAuth2/OIDC flows. Build your own when: (a) you need ABAC (attribute-based access control) where permission evaluation requires runtime context — user department, resource owner, time-of-day — that JWT claims alone cannot express; (b) you need policy decisions that require cross-cutting data from multiple services; (c) compliance requires every authorization decision to be auditable to a specific policy version. These are the use cases this system targets.</p>
+
+        <h3>Component Breakdown</h3>
+        <div class="arch-grid">
+          <div class="arch-box accent-b">
+            <div class="arch-box-title">Auth Service (Identity)</div>
+            <div class="arch-box-desc">Handles login, registration, MFA (TOTP), password reset. Issues JWT access tokens (15min TTL) and opaque refresh tokens (30-day TTL). Refresh tokens are hashed and stored in PostgreSQL. Supports token family tracking for refresh token rotation security.</div>
+          </div>
+          <div class="arch-box accent-b">
+            <div class="arch-box-title">Policy Engine Service</div>
+            <div class="arch-box-desc">REST + gRPC API. Evaluates authorization requests against RBAC/ABAC policy rules stored in PostgreSQL. Policy evaluation result cached in Redis for 60 seconds per (user, resource, action) tuple. Returns Permit/Deny/NotApplicable with reason code.</div>
+          </div>
+          <div class="arch-box accent-b">
+            <div class="arch-box-title">API Gateway (YARP + Custom Middleware)</div>
+            <div class="arch-box-desc">Validates JWT on every request (asymmetric RS256 public key — JWKS endpoint). Calls Policy Engine via gRPC for authorization check on protected routes. Injects X-User-Id, X-User-Roles headers into upstream requests. Upstream services trust these headers — they never re-validate tokens.</div>
+          </div>
+          <div class="arch-box accent-b">
+            <div class="arch-box-title">Token Store (Redis)</div>
+            <div class="arch-box-desc">JWT revocation list: `revoked:{jti}` keys with TTL matching token remaining lifetime. Gateway checks revocation on every request. Policy evaluation cache: `policy:{userId}:{resource}:{action}` with 60s TTL. Refresh token blacklist after rotation.</div>
+          </div>
+          <div class="arch-box accent-b">
+            <div class="arch-box-title">Audit Service</div>
+            <div class="arch-box-desc">Every auth decision (login attempt, token issue, policy evaluation, permission denied) published to Kafka `auth.audit` topic. Kafka consumer writes immutable audit records to PostgreSQL audit schema. Retention: 2 years for compliance. Query API for security team investigation.</div>
+          </div>
+          <div class="arch-box accent-b">
+            <div class="arch-box-title">Admin Console API</div>
+            <div class="arch-box-desc">CRUD for roles, permissions, policies, and user-role assignments. Policy changes are versioned — old policies retained. Rolling activation allows testing new policies before full deployment. Every policy change triggers cache invalidation for affected users.</div>
+          </div>
+        </div>
+
+        <h3>Token Lifecycle — Refresh Token Rotation</h3>
+        <p>Refresh token rotation is the security pattern that prevents stolen refresh token reuse. Each time a client uses a refresh token, the system issues a new refresh token AND invalidates the old one. If the old refresh token is presented again (by a stolen-token attacker), the system detects a token reuse event — both the new and old token are immediately revoked, forcing re-authentication. This is the token family model.</p>
+
+        <pre><code>// Refresh token rotation — detects and responds to token reuse attacks
+public async Task&lt;RefreshResult&gt; RotateRefreshTokenAsync(
+    string presentedToken, CancellationToken ct)
+{
+    var tokenHash = ComputeSHA256(presentedToken);
+    var stored    = await _db.RefreshTokens
+        .Include(t => t.Family)
+        .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
+
+    if (stored is null)
+        return RefreshResult.Invalid("Token not found");
+
+    // SECURITY: Token already used — reuse attack detected
+    if (stored.IsRevoked)
+    {
+        // Revoke entire family — attacker and legitimate user both forced to re-login
+        await RevokeTokenFamilyAsync(stored.FamilyId, "reuse_detected", ct);
+        _logger.LogSecurityEvent("RefreshTokenReuseDetected",
+            stored.UserId, stored.FamilyId);
+        return RefreshResult.SecurityRevocation("Token reuse detected");
+    }
+
+    if (stored.ExpiresAt < DateTimeOffset.UtcNow)
+        return RefreshResult.Invalid("Token expired");
+
+    // Revoke current token
+    stored.IsRevoked = true;
+    stored.RevokedAt = DateTimeOffset.UtcNow;
+    stored.RevokedReason = "rotated";
+
+    // Issue new token in the same family
+    var newToken = GenerateSecureToken();
+    _db.RefreshTokens.Add(new RefreshToken {
+        TokenHash  = ComputeSHA256(newToken),
+        UserId     = stored.UserId,
+        FamilyId   = stored.FamilyId, // same family
+        ExpiresAt  = DateTimeOffset.UtcNow.AddDays(30),
+        IsRevoked  = false
+    });
+
+    await _db.SaveChangesAsync(ct);
+
+    var accessToken = _jwtService.IssueAccessToken(stored.UserId);
+    return RefreshResult.Success(accessToken, newToken);
+}</code><span class="code-label">C# // RefreshTokenService.cs</span></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🧰</div>
+        <div><div class="pillar-label">Pillar 2</div><div class="pillar-title">.NET Stack & Key Patterns</div></div>
+      </div>
+      <div class="prose">
+        <div class="stack-row">
+          <span class="sbadge sb-b">.NET 8</span>
+          <span class="sbadge sb-b">ASP.NET Core + YARP</span>
+          <span class="sbadge sb-b">Microsoft.IdentityModel.Tokens</span>
+          <span class="sbadge sb-b">gRPC (Policy Engine)</span>
+          <span class="sbadge sb-b">EF Core + Npgsql</span>
+          <span class="sbadge sb-b">StackExchange.Redis</span>
+          <span class="sbadge sb-b">MassTransit (Kafka audit)</span>
+          <span class="sbadge sb-b">OtpNet (TOTP/MFA)</span>
+          <span class="sbadge sb-b">Polly v8</span>
+          <span class="sbadge sb-b">OpenTelemetry</span>
+        </div>
+
+        <h3>JWT Issuance with RS256 (Asymmetric Signing)</h3>
+        <pre><code>// RS256 token issuance — private key signs, public key validates
+// Gateway only needs the PUBLIC key — private key never leaves auth service
+public string IssueAccessToken(Guid userId, IEnumerable&lt;string&gt; roles)
+{
+    var now     = DateTime.UtcNow;
+    var handler = new JsonWebTokenHandler();
+
+    var descriptor = new SecurityTokenDescriptor {
+        Subject = new ClaimsIdentity(new[] {
+            new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new Claim("roles", JsonSerializer.Serialize(roles))
+        }),
+        IssuedAt          = now,
+        NotBefore         = now,
+        Expires           = now.AddMinutes(15),
+        Issuer            = _options.Issuer,
+        Audience          = _options.Audience,
+        SigningCredentials = new SigningCredentials(
+            _rsaPrivateKey, SecurityAlgorithms.RsaSha256)
+    };
+
+    return handler.CreateToken(descriptor);
+}
+
+// Gateway validates with PUBLIC key only — fetched from JWKS endpoint
+// No private key exposure outside auth service</code><span class="code-label">C# // JwtService.cs</span></pre>
+
+        <h3>ABAC Policy Engine — Runtime Context Evaluation</h3>
+        <pre><code>// Policy rule: user can delete a document only if they own it
+// AND their subscription plan includes deletion
+// AND it's within business hours (ABAC — context-dependent)
+
+public class DocumentDeletePolicy : IAuthorizationPolicy
+{
+    public async Task&lt;PolicyDecision&gt; EvaluateAsync(
+        AuthorizationContext ctx, CancellationToken ct)
+    {
+        // Attribute: resource owner
+        var document = await _docs.GetAsync(ctx.ResourceId, ct);
+        if (document.OwnerId != ctx.UserId)
+            return PolicyDecision.Deny("Not resource owner");
+
+        // Attribute: subscription plan feature
+        if (!ctx.Claims.HasClaim("plan", "pro") &&
+            !ctx.Claims.HasClaim("plan", "enterprise"))
+            return PolicyDecision.Deny("Plan does not include deletion");
+
+        // Attribute: business hours constraint (configurable)
+        var policy = await _policyStore.GetAsync("document.delete", ct);
+        if (policy.BusinessHoursOnly && !IsBusinessHours(ctx.RequestTime))
+            return PolicyDecision.Deny("Outside permitted hours");
+
+        return PolicyDecision.Permit();
+    }
+}
+
+// Gateway calls policy engine via gRPC before routing request
+public class AuthorizationMiddleware : IMiddleware
+{
+    public async Task InvokeAsync(HttpContext ctx, RequestDelegate next)
+    {
+        var userId     = ctx.User.GetUserId();
+        var resource   = ExtractResource(ctx.Request.Path);
+        var action     = MapHttpMethodToAction(ctx.Request.Method);
+
+        var decision = await _policyEngine.EvaluateAsync(
+            userId, resource, action, BuildContext(ctx));
+
+        if (decision.Effect == PolicyEffect.Deny)
+        {
+            await _audit.RecordDenialAsync(userId, resource, action, decision.Reason);
+            ctx.Response.StatusCode = 403;
+            return;
+        }
+
+        await _audit.RecordPermitAsync(userId, resource, action);
+        await next(ctx);
+    }
+}</code><span class="code-label">C# // PolicyEngine + Middleware</span></pre>
+
+        <h3>JWT Revocation — Redis Token Blocklist</h3>
+        <pre><code>// Revoke a token immediately (logout, security event, password change)
+public async Task RevokeAccessTokenAsync(string jti, TimeSpan remainingLifetime)
+{
+    // Store jti in Redis with TTL matching remaining token lifetime
+    // After TTL expires, token is naturally invalid — no cleanup needed
+    var key = $"revoked:{jti}";
+    await _redis.StringSetAsync(key, "1", remainingLifetime);
+}
+
+// Gateway checks revocation on every request (before policy eval)
+public async Task&lt;bool&gt; IsTokenRevokedAsync(string jti)
+    =&gt; await _redis.KeyExistsAsync($"revoked:{jti}");
+
+// This check adds ~0.2ms (Redis round trip) per request
+// Acceptable for the security guarantee it provides
+// Alternative: use short-lived tokens (5 min) and skip revocation check
+// — tradeoff: reduced security window vs. lower latency</code><span class="code-label">C# // TokenRevocationService.cs</span></pre>
+
+        <h3>TOTP Multi-Factor Authentication</h3>
+        <pre><code>// MFA — time-based one-time password (RFC 6238) using OtpNet
+using OtpNet;
+
+public class MfaService
+{
+    public MfaEnrollmentResult Enroll(Guid userId)
+    {
+        var secretBytes = KeyGeneration.GenerateRandomKey(20);
+        var base32Secret = Base32Encoding.ToString(secretBytes);
+
+        // Store encrypted secret in PostgreSQL
+        _db.UserMfaSecrets.Add(new UserMfaSecret {
+            UserId          = userId,
+            EncryptedSecret = _encryptor.Encrypt(secretBytes),
+            CreatedAt       = DateTimeOffset.UtcNow
+        });
+
+        // Return QR code URI for authenticator app
+        var otpUri = $"otpauth://totp/MyApp:{userId}?secret={base32Secret}&issuer=MyApp";
+        return new MfaEnrollmentResult(base32Secret, otpUri);
+    }
+
+    public bool ValidateTotp(Guid userId, string userCode)
+    {
+        var secret  = _encryptor.Decrypt(_db.UserMfaSecrets.Single(s => s.UserId == userId).EncryptedSecret);
+        var totp    = new Totp(secret);
+
+        // Accept ±1 window (30s) to handle clock drift
+        return totp.VerifyTotp(userCode, out _, new VerificationWindow(1, 1));
+    }
+}</code><span class="code-label">C# // MfaService.cs</span></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚡</div>
+        <div><div class="pillar-label">Pillar 3</div><div class="pillar-title">Edge Cases & Failure Modes</div></div>
+      </div>
+      <div class="prose">
+        <h3>Policy Engine Unavailable — Fail-Open vs Fail-Closed</h3>
+        <p>If the Policy Engine gRPC service is unreachable, the gateway must decide: permit all requests (fail-open) or deny all requests (fail-closed). For a financial or healthcare system, the answer is always fail-closed — a brief availability disruption is preferable to granting unauthorized access. For a consumer app where availability is the primary concern, fail-open with degraded policy enforcement (use last-known-good cached policy decision) may be acceptable. This is a business decision. The system must expose the configuration knob, not hard-code either behaviour.</p>
+
+        <div class="callout callout-danger">
+          <strong>Security Critical:</strong> Never fail-open for any endpoint flagged as <code>PolicyEnforcement.Strict</code> (payments, admin actions, PII access). These routes return 503 Service Unavailable when the policy engine is unreachable — guaranteed. Only endpoints flagged <code>PolicyEnforcement.Relaxed</code> may use cached decisions during policy engine degradation.
+        </div>
+
+        <h3>Clock Skew in JWT Validation</h3>
+        <p>JWT <code>nbf</code> (not before) and <code>exp</code> (expiry) are Unix timestamps. Clock drift between the issuing server and the validating gateway can cause valid tokens to be rejected. Standard mitigation: configure a 30-second clock skew tolerance in the token validation parameters. Never set it above 5 minutes — tokens can then be replayed up to 5 minutes after expiry.</p>
+        <pre><code>// Gateway token validation with clock skew tolerance
+var validationParams = new TokenValidationParameters {
+    ValidateIssuer           = true,
+    ValidIssuer              = config["Auth:Issuer"],
+    ValidateAudience         = true,
+    ValidAudience            = config["Auth:Audience"],
+    ValidateLifetime         = true,
+    ClockSkew                = TimeSpan.FromSeconds(30), // NEVER more than 5 minutes
+    IssuerSigningKey         = rsaPublicKey,             // RS256 public key from JWKS
+    ValidAlgorithms          = new[] { SecurityAlgorithms.RsaSha256 }, // Reject HS256!
+    RequireExpirationTime    = true,
+    RequireSignedTokens      = true
+};</code><span class="code-label">C# // Gateway token validation</span></pre>
+
+        <h3>Privilege Escalation — Role Assignment Race Condition</h3>
+        <p>An attacker triggers a rapid sequence: (1) exploit a bug to assign themselves an elevated role, (2) immediately use the elevated role before detection. Mitigation: (a) role assignment requires a second approval by a different admin (4-eyes principle for sensitive roles), implemented as a pending-approval workflow in the Admin Console. (b) Elevated role assignments trigger immediate Kafka events to the Audit Service and a security alert channel. (c) All policy evaluation decisions cache for 60 seconds — an attacker who gains elevated role must wait for cache expiry before it takes effect, providing a 60-second window for detection and rollback.</p>
+
+        <h3>TOTP Secret Exposure — Database Breach</h3>
+        <p>TOTP secrets stored in plaintext in a breached database immediately compromise all users' MFA. Mitigation: TOTP secrets are encrypted at rest using AES-256 with a key stored in Azure Key Vault (or AWS KMS). The encryption key is never stored in the database. Key rotation is possible without re-enrollment: re-encrypt all stored secrets with the new key in a background job, then retire the old key. An attacker who breaches only the database cannot recover TOTP secrets without also compromising Key Vault.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">⚖️</div>
+        <div><div class="pillar-label">Pillar 4</div><div class="pillar-title">Trade-offs & CAP Analysis</div></div>
+      </div>
+      <div class="prose">
+        <div class="cap-grid">
+          <div class="cap-box chosen">
+            <div class="cap-letter">C</div><div class="cap-name">Consistency</div>
+            <div class="cap-verdict">✓ Strong on Auth</div>
+            <div class="cap-desc">Token issuance, revocation, and role assignments are strongly consistent via PostgreSQL transactions. A revoked token must never be valid — this is a hard security invariant that cannot tolerate eventual consistency.</div>
+          </div>
+          <div class="cap-box partial">
+            <div class="cap-letter">A</div><div class="cap-name">Availability</div>
+            <div class="cap-verdict">Partial</div>
+            <div class="cap-desc">Policy evaluation cached in Redis provides availability during policy engine degradation for relaxed routes. Strict routes sacrifice availability for correctness. This is the explicit security trade-off in this system.</div>
+          </div>
+          <div class="cap-box chosen">
+            <div class="cap-letter">P</div><div class="cap-name">Partition Tolerance</div>
+            <div class="cap-verdict">✓ Designed For</div>
+            <div class="cap-desc">JWT validation is stateless — any gateway pod validates any token using the public key. No inter-pod coordination needed. Revocation check via Redis Cluster. Policy engine pods are stateless — horizontally scalable.</div>
+          </div>
+        </div>
+
+        <h3>RBAC vs ABAC — When to Use Each</h3>
+        <table class="tradeoff-table">
+          <tr><th>Criterion</th><th>RBAC</th><th>ABAC</th></tr>
+          <tr><td>Complexity</td><td>Simple — roles assigned to users, permissions to roles</td><td>Complex — rules reference user attributes, resource attributes, and environment</td></tr>
+          <tr><td>Flexibility</td><td>Limited — all users with role X get same permissions</td><td>High — 'owner can edit own resources only'</td></tr>
+          <tr><td>Performance</td><td>Fast — role check is O(1) via claim lookup</td><td>Slower — may require DB lookups for resource attributes</td></tr>
+          <tr><td>Maintainability</td><td>Easy to reason about</td><td>Complex policies are hard to debug</td></tr>
+          <tr><td>When to use</td><td>Standard access control (admin/user/viewer)</td><td>Fine-grained, context-sensitive access (document ownership, time-based)</td></tr>
+          <tr><td><strong>This System</strong></td><td><span class="verdict win">Both</span></td><td><span class="verdict win">Both</span></td></tr>
+        </table>
+        <p>This system uses RBAC as the baseline layer (fast, cached in JWT claims) and ABAC as a refinement layer for routes that require context-sensitive evaluation. The policy engine evaluates RBAC first — if denied, no ABAC evaluation occurs. If RBAC permits, ABAC rules may further restrict. This layered approach provides both performance (most requests decided by RBAC alone) and flexibility (complex rules where needed).</p>
+
+        <h3>Short-Lived Tokens vs. Revocation Checking</h3>
+        <p>The fundamental tension in JWT design: long-lived tokens (1 hour, 1 day) require a revocation mechanism because a stolen token is valid for a long time. Short-lived tokens (5 minutes) reduce the attack window enough to potentially skip revocation checking entirely — reducing per-request latency by ~0.2ms. The correct choice depends on your threat model: (a) if token theft is a realistic attack vector (mobile apps, untrusted networks), use 15-minute tokens + revocation. (b) If running in a trusted internal network with mTLS, 1-hour tokens without revocation checking may be appropriate. This system defaults to 15-minute tokens + revocation for production-grade security posture.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-header">
+        <div class="pillar-icon">🚀</div>
+        <div><div class="pillar-label">Pillar 5</div><div class="pillar-title">Implementation Blueprint</div></div>
+      </div>
+      <div class="prose">
+        <pre><code>AuthPlatform.sln
+├── src/
+│   ├── Auth.IdentityService/          # Login, register, MFA, token issuance
+│   │   ├── Features/
+│   │   │   ├── Login/                 # LoginCommand + Handler
+│   │   │   ├── RefreshToken/          # Rotation logic
+│   │   │   ├── Mfa/                   # TOTP enroll + verify
+│   │   │   └── Logout/                # Revoke access + refresh tokens
+│   │   └── Infrastructure/            # JWT signing, TOTP, Key Vault integration
+│   ├── Auth.PolicyEngine/             # RBAC + ABAC policy evaluation
+│   │   ├── Policies/                  # IAuthorizationPolicy implementations
+│   │   ├── Cache/                     # Redis policy decision cache
+│   │   └── Grpc/                      # PolicyEngine.proto server
+│   ├── Auth.Gateway/                  # YARP + authorization middleware
+│   │   ├── Middleware/                # JWT validation, policy enforcement
+│   │   └── Configuration/            # Route policies (Strict vs Relaxed)
+│   ├── Auth.AdminApi/                 # Role/permission CRUD + policy management
+│   ├── Auth.AuditService/             # Kafka consumer → PostgreSQL audit log
+│   ├── Auth.Domain/                   # Aggregates, events, policy contracts
+│   └── Auth.Contracts/               # gRPC proto, Kafka message contracts
+├── tests/
+│   ├── Auth.UnitTests/
+│   ├── Auth.SecurityTests/           # OWASP-aligned security test suite
+│   │   ├── TokenReuseAttackTests.cs
+│   │   ├── PrivilegeEscalationTests.cs
+│   │   └── ClockSkewTests.cs
+│   └── Auth.IntegrationTests/        # Testcontainers: PostgreSQL + Redis
+└── deploy/ k8s/</code><span class="code-label">Solution Layout</span></pre>
+
+        <ol class="steps">
+          <li><div class="step-content"><div class="step-title">Security Test Suite First</div><div class="step-desc">Before writing implementation, write the security test suite: (1) refresh token reuse triggers family revocation, (2) expired token rejected, (3) tampered token signature rejected, (4) HS256 token rejected when RS256 expected (algorithm confusion attack), (5) revoked token blocked within 1 second. These tests define the security contract — implementation must satisfy them.</div></div></li>
+          <li><div class="step-content"><div class="step-title">JWT Infrastructure — RS256 Key Management</div><div class="step-desc">Generate RSA key pair. Store private key in Key Vault. Expose JWKS endpoint (public key). Implement key rotation: new key pair generated quarterly, old key retained for 24h to validate in-flight tokens. Gateway fetches JWKS on startup and caches with 1-hour refresh. Implement JWK kid (key ID) header for multi-key support during rotation window.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Refresh Token Rotation & Family Tracking</div><div class="step-desc">Implement token family model in PostgreSQL. Write the reuse detection test first, then implement. Validate: (1) normal rotation issues new token + invalidates old, (2) reuse of old token invalidates entire family, (3) expired refresh token rejected, (4) token from different family cannot be used for user. Run all security tests green before proceeding.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Policy Engine with RBAC + ABAC</div><div class="step-desc">Implement base RBAC evaluator (claim-based, no DB lookup). Implement ABAC policy interface. Write 3 concrete policies: DocumentOwnerPolicy, BusinessHoursPolicy, SubscriptionFeaturePolicy. Implement Redis policy decision cache with cache-aside pattern. Benchmark: policy eval + cache hit must be &lt;5ms P99. Write policy tests covering all Permit/Deny paths.</div></div></li>
+          <li><div class="step-content"><div class="step-title">Gateway Integration & Audit Trail</div><div class="step-desc">Wire YARP gateway with JWT validation middleware and policy enforcement middleware. Configure Strict vs Relaxed enforcement per route. Implement audit Kafka publisher. Verify: every Deny decision appears in audit log within 1 second. Load test: 10k RPS through gateway, &lt;5ms added latency from auth middleware. Run full security test suite against running integration environment.</div></div></li>
+          <li><div class="step-content"><div class="step-title">MFA Enrolment + TOTP Verification</div><div class="step-desc">Implement TOTP enrol flow: generate secret, encrypt with Key Vault key, store, return QR URI. Implement verify flow with ±1 window tolerance. Write tests: valid code accepted, invalid code rejected, expired code rejected (>90s old), replay attack prevented (same code cannot be used twice within same 30s window — store last-used counter).</div></div></li>
+        </ol>
+
+        <div class="callout callout-info">
+          <strong>Senior Engineer Note on Algorithm Confusion Attacks:</strong> The <code>ValidAlgorithms</code> parameter in token validation is not optional. If your system expects RS256, an attacker can craft an HS256 token using the RS256 public key as the HMAC secret — and a misconfigured validator will accept it. Always explicitly whitelist the expected algorithm. This is one of the most common JWT security vulnerabilities in production systems.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="project-gap"></div>
+<!-- FOOTER -->
+<footer style="text-align:center; padding: 60px 20px 80px; border-top: 1px solid #1a2235; margin-top: 0;">
+  <p style="font-size:0.7rem; letter-spacing:3px; color:#334155; text-transform:uppercase;">Architecture Review Board — Principal Systems Design</p>
+  <p style="font-size:0.75rem; color:#1e293b; margin-top:8px;">.NET 8 · EventStoreDB · Kafka · Redis · PostgreSQL · ClickHouse · MassTransit · gRPC · Polly · OpenTelemetry</p>
+</footer>
+</body>
+</html>

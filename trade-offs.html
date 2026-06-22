@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Trade-Offs Matrix — Principal Systems Architect Reference</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #05070c;
+      --s1:      #080b12;
+      --s2:      #0c1018;
+      --s3:      #10151f;
+      --border:  #141c28;
+      --border2: #1c2738;
+      --text:    #dce8f4;
+      --muted:   #4a6080;
+      --muted2:  #7a96b4;
+      --mono:    'Cascadia Code','Fira Code','Courier New',monospace;
+      /* section accent colors */
+      --c1: #3b82f6;   /* blue  — Distributed */
+      --c2: #10b981;   /* green — Database    */
+      --c3: #f59e0b;   /* gold  — Messaging   */
+      --c4: #8b5cf6;   /* purple— .NET        */
+      --c5: #ef4444;   /* red   — Mgmt        */
+      --choose: #22c55e;
+      --lose:   #f87171;
+      --metric: #fbbf24;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* ── HEADER ── */
+    .page-header {
+      text-align: center; padding: 60px 24px 48px;
+      background: linear-gradient(180deg, var(--s1) 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border2);
+      position: relative; overflow: hidden;
+    }
+    .page-header::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    .ph-eyebrow { font-family: var(--mono); font-size: 0.63rem; letter-spacing: 5px; color: var(--muted2); text-transform: uppercase; margin-bottom: 14px; position: relative; }
+    .ph-title { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 900; line-height: 1.05; position: relative; margin-bottom: 10px; }
+    .ph-title .pin { color: var(--metric); }
+    .ph-sub { font-size: 0.9rem; color: var(--muted2); position: relative; max-width: 580px; margin: 0 auto 28px; line-height: 1.7; }
+    .ph-counts { display: flex; justify-content: center; gap: 0; border: 1px solid var(--border2); max-width: 600px; margin: 0 auto; position: relative; }
+    .pc-item { flex: 1; padding: 12px 0; text-align: center; border-right: 1px solid var(--border2); }
+    .pc-item:last-child { border-right: none; }
+    .pc-val { font-family: var(--mono); font-size: 1.4rem; font-weight: 800; }
+    .pc-key { font-size: 0.6rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+    /* ── NAV STRIP ── */
+    .nav-strip { display: flex; flex-wrap: wrap; gap: 0; justify-content: center; padding: 20px 24px 0; max-width: 1400px; margin: 0 auto; border-bottom: 1px solid var(--border); }
+    .nav-item { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 1px; padding: 10px 18px; cursor: pointer; border-bottom: 2px solid transparent; text-decoration: none; color: var(--muted2); transition: all 0.15s; white-space: nowrap; }
+    .nav-item:hover { color: var(--text); }
+    .nav-item.s1 { color: var(--c1); border-bottom-color: var(--c1); }
+    .nav-item.s2 { color: var(--c2); border-bottom-color: var(--c2); }
+    .nav-item.s3 { color: var(--c3); border-bottom-color: var(--c3); }
+    .nav-item.s4 { color: var(--c4); border-bottom-color: var(--c4); }
+    .nav-item.s5 { color: var(--c5); border-bottom-color: var(--c5); }
+
+    /* ── SECTION ── */
+    .section { max-width: 1400px; margin: 0 auto; padding: 40px 24px 0; }
+    .section-banner { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border2); }
+    .sec-num { font-family: var(--mono); font-weight: 900; font-size: 2rem; opacity: 0.25; line-height: 1; }
+    .sec-label { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 3px; }
+    .sec-title { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .sec-count { margin-left: auto; font-family: var(--mono); font-size: 0.65rem; color: var(--muted); border: 1px solid var(--border2); padding: 3px 10px; }
+
+    /* ── GRID ── */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: var(--border); margin-bottom: 1px; }
+
+    /* ── CARD ── */
+    .card { background: var(--s1); padding: 18px 20px; display: flex; flex-direction: column; gap: 0; transition: background 0.15s; position: relative; overflow: hidden; }
+    .card:hover { background: var(--s2); }
+    .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; }
+    .s1-card::before { background: var(--c1); }
+    .s2-card::before { background: var(--c2); }
+    .s3-card::before { background: var(--c3); }
+    .s4-card::before { background: var(--c4); }
+    .s5-card::before { background: var(--c5); }
+
+    /* card header */
+    .card-pin { font-size: 0.75rem; margin-right: 5px; }
+    .card-title { font-size: 0.88rem; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 2px; flex-wrap: wrap; }
+    .card-title .vs { color: var(--muted2); font-weight: 400; font-size: 0.8em; padding: 0 3px; }
+
+    /* card rows */
+    .card-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--border); }
+    .card-row:first-of-type { border-top: none; }
+    .row-icon { font-size: 0.65rem; width: 14px; flex-shrink: 0; margin-top: 2px; }
+    .row-label { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 1.5px; text-transform: uppercase; min-width: 68px; flex-shrink: 0; padding-top: 1px; }
+    .row-label.choose { color: var(--choose); }
+    .row-label.lose   { color: var(--lose); }
+    .row-label.metric { color: var(--metric); }
+    .row-text { font-size: 0.8rem; color: var(--muted2); line-height: 1.45; flex: 1; }
+    .row-text strong { color: var(--text); font-weight: 600; }
+    .row-text em { font-style: normal; }
+
+    /* metric value styling */
+    .metric-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .mpill { font-family: var(--mono); font-size: 0.6rem; padding: 2px 7px; border-radius: 2px; letter-spacing: 0.5px; white-space: nowrap; }
+    .mp-up   { background: rgba(34,197,94,0.12);  color: #86efac; border: 1px solid rgba(34,197,94,0.25); }
+    .mp-down { background: rgba(248,113,113,0.12); color: #fca5a5; border: 1px solid rgba(248,113,113,0.25); }
+    .mp-neut { background: rgba(251,191,36,0.12);  color: #fde68a; border: 1px solid rgba(251,191,36,0.25); }
+
+    /* section footer gap */
+    .section-gap { height: 52px; }
+
+    /* ── FOOTER ── */
+    footer { text-align: center; padding: 40px 24px 60px; border-top: 1px solid var(--border2); margin-top: 60px; }
+    .ft-text { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; line-height: 2.2; }
+
+    @media(max-width:480px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .ph-counts { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="page-header">
+  <div class="ph-eyebrow">Principal Systems Architect · Engineering Reference · v3.1</div>
+  <h1 class="ph-title"><span class="pin">📌</span> The Trade-Offs Matrix</h1>
+  <p class="ph-sub">30 hardcore engineering trade-offs. Zero filler. Every decision has a cost — this document makes it explicit.</p>
+  <div class="ph-counts">
+    <div class="pc-item"><div class="pc-val" style="color:var(--c1)">6</div><div class="pc-key">Distributed</div></div>
+    <div class="pc-item"><div class="pc-val" style="color:var(--c2)">6</div><div class="pc-key">Database</div></div>
+    <div class="pc-item"><div class="pc-val" style="color:var(--c3)">6</div><div class="pc-key">Messaging</div></div>
+    <div class="pc-item"><div class="pc-val" style="color:var(--c4)">6</div><div class="pc-key">.NET Runtime</div></div>
+    <div class="pc-item"><div class="pc-val" style="color:var(--c5)">6</div><div class="pc-key">Engineering Mgmt</div></div>
+  </div>
+</header>
+
+<!-- NAV -->
+<div class="nav-strip">
+  <a class="nav-item s1" href="#s1">§1 Distributed Systems</a>
+  <a class="nav-item s2" href="#s2">§2 Database & Storage</a>
+  <a class="nav-item s3" href="#s3">§3 Messaging & Events</a>
+  <a class="nav-item s4" href="#s4">§4 .NET Runtime</a>
+  <a class="nav-item s5" href="#s5">§5 Engineering Management</a>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 1 — DISTRIBUTED SYSTEMS & ARCHITECTURE
+═══════════════════════════════════════════════════════════════ -->
+<section class="section" id="s1">
+  <div class="section-banner">
+    <span class="sec-num" style="color:var(--c1)">01</span>
+    <div>
+      <div class="sec-label" style="color:var(--c1)">Section 1</div>
+      <div class="sec-title">Distributed Systems & Architecture</div>
+    </div>
+    <span class="sec-count">6 Trade-Offs</span>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- T01 -->
+    <div class="card s1-card">
+      <div class="card-title"><span class="card-pin">📌</span> Monolith <span class="vs">vs.</span> Microservices</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Single-team ownership</strong> with zero network overhead, atomic deployments, and zero distributed transaction complexity — ideal for teams under 20 engineers or pre-product-market-fit systems.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Independent scaling</strong> — one hot service forces you to scale the entire binary. Deployment frequency becomes a team-coordination problem, not a technical one. Codebase entropy compounds faster at scale.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Deploy Velocity</span>
+          <span class="mpill mp-up">↑ MTTR</span>
+          <span class="mpill mp-down">↓ Horizontal Scalability</span>
+          <span class="mpill mp-neut">~ Org Complexity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T02 -->
+    <div class="card s1-card">
+      <div class="card-title"><span class="card-pin">📌</span> Orchestration <span class="vs">vs.</span> Choreography</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Choreography</strong> for autonomous, loosely-coupled service evolution with no central coordinator — each service reacts to events independently. Eliminates the orchestrator as a single point of failure.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Observability and debuggability</strong> — distributed business flows become implicit, emergent, and nearly impossible to trace without comprehensive distributed tracing infrastructure (Jaeger/OpenTelemetry). Saga compensation logic fragments across 8 services.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Autonomy</span>
+          <span class="mpill mp-down">↓ Flow Visibility</span>
+          <span class="mpill mp-down">↓ Incident MTTR</span>
+          <span class="mpill mp-up">↑ Resilience</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T03 -->
+    <div class="card s1-card">
+      <div class="card-title"><span class="card-pin">📌</span> REST <span class="vs">vs.</span> gRPC</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>gRPC</strong> for internal service-to-service communication where latency, payload size, and contract enforcement matter. HTTP/2 multiplexing + Protobuf serialization is 5–10× faster than REST/JSON for high-frequency inter-service calls.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Human readability and tooling ecosystem</strong> — Protobuf is not browsable in Postman without a plugin. Browser clients cannot call gRPC natively without gRPC-Web proxy. Contract versioning becomes a hard schema management problem.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Throughput ×5</span>
+          <span class="mpill mp-up">↑ Type Safety</span>
+          <span class="mpill mp-down">↓ Developer Ergonomics</span>
+          <span class="mpill mp-down">↓ Browser Compatibility</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T04 -->
+    <div class="card s1-card">
+      <div class="card-title"><span class="card-pin">📌</span> Stateless <span class="vs">vs.</span> Stateful Services</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Stateless</strong> for elastic horizontal scaling with zero session affinity — any pod serves any request, Kubernetes can kill and restart freely, load balancing is trivial. The default choice for 90% of services.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>State locality</strong> — all state must live in an external store (Redis, DB). Every request pays a network round trip to retrieve state. For real-time game logic, collaborative editing, or connection-state-dependent streams, stateless is architecturally wrong.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Scalability</span>
+          <span class="mpill mp-up">↑ Fault Tolerance</span>
+          <span class="mpill mp-down">↓ Per-Request Latency (+Redis RTT)</span>
+          <span class="mpill mp-down">↓ Real-Time Fidelity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T05 -->
+    <div class="card s1-card">
+      <div class="card-title"><span class="card-pin">📌</span> Serverless (FaaS) <span class="vs">vs.</span> Dedicated Containers</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Serverless</strong> for sporadic, event-triggered workloads where idle cost is unacceptable — webhook processors, image resizers, scheduled jobs. Zero infrastructure management, pure pay-per-invocation billing model.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Cold start latency and execution predictability</strong> — .NET on AWS Lambda cold starts add 800ms–2s for first invocation in a cold container. No persistent connections, no in-process caching, no TCP connection reuse. Streaming workloads and low-latency APIs are fundamentally incompatible with FaaS.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Cost at Low Volume</span>
+          <span class="mpill mp-down">↓ P99 Latency (cold)</span>
+          <span class="mpill mp-down">↓ Connection Reuse</span>
+          <span class="mpill mp-up">↑ Ops Overhead Reduction</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T06 -->
+    <div class="card s1-card">
+      <div class="card-title"><span class="card-pin">📌</span> API Gateway <span class="vs">vs.</span> Direct Service Exposure</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>API Gateway</strong> for centralized rate limiting, auth enforcement, request routing, SSL termination, and observability at the network edge — removes these cross-cutting concerns from every individual service and standardizes them in one place.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>The gateway itself becomes a single point of failure and a deployment bottleneck</strong> — every new route, auth scheme, or throttling policy requires a gateway config change. Under high throughput the gateway becomes a latency multiplier. YARP misconfiguration takes down the entire surface area simultaneously.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Security Posture</span>
+          <span class="mpill mp-up">↑ Observability</span>
+          <span class="mpill mp-down">↓ Deploy Autonomy</span>
+          <span class="mpill mp-neut">~ Added Hop Latency (+1–3ms)</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid -->
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 2 — DATABASE & DATA STORAGE LAYER
+═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap"></div>
+<section class="section" id="s2">
+  <div class="section-banner">
+    <span class="sec-num" style="color:var(--c2)">02</span>
+    <div>
+      <div class="sec-label" style="color:var(--c2)">Section 2</div>
+      <div class="sec-title">Database & Data Storage Layer</div>
+    </div>
+    <span class="sec-count">6 Trade-Offs</span>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- T07 -->
+    <div class="card s2-card">
+      <div class="card-title"><span class="card-pin">📌</span> SQL (Relational) <span class="vs">vs.</span> NoSQL (Document)</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>SQL</strong> when ACID transactions, complex joins, referential integrity, and schema enforcement are non-negotiable — financial ledgers, inventory systems, order management. PostgreSQL with proper indexing outperforms MongoDB for most join-heavy workloads.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Schema flexibility and horizontal write sharding</strong> — relational schema migrations are operational risk events. Adding a column to a 500M-row table with an ACCESS EXCLUSIVE lock is a downtime scenario. Document stores evolve schema at the application layer with zero migration overhead.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Data Integrity</span>
+          <span class="mpill mp-up">↑ Query Flexibility</span>
+          <span class="mpill mp-down">↓ Horizontal Write Scale</span>
+          <span class="mpill mp-down">↓ Schema Agility</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T08 -->
+    <div class="card s2-card">
+      <div class="card-title"><span class="card-pin">📌</span> Optimistic Locking <span class="vs">vs.</span> Pessimistic Locking</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Optimistic</strong> when concurrent conflict rate is low (&lt;5%) — append-heavy systems, event stores, CRUD with infrequent same-row contention. Zero lock acquisition cost on the happy path; retries handle the rare collision.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Throughput under high contention</strong> — on hot-row accounts (e-wallet, inventory counter) with 500 concurrent writers, optimistic retry storms amplify database CPU and create cascading latency. Pessimistic locking serializes writers; optimistic locking makes them fight.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Throughput (low conflict)</span>
+          <span class="mpill mp-down">↓ P99 (high conflict)</span>
+          <span class="mpill mp-neut">~ DB CPU under load</span>
+          <span class="mpill mp-down">↓ Retry Complexity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T09 -->
+    <div class="card s2-card">
+      <div class="card-title"><span class="card-pin">📌</span> Schema Normalization <span class="vs">vs.</span> Denormalization</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Denormalization</strong> on read-heavy, analytics-bound tables where JOIN cost at 100M+ rows exceeds acceptable query latency. Pre-join data into a wide table or materialized view — trades storage for sub-millisecond reads.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Write consistency</strong> — updating a customer address means updating it in 12 denormalized rows across 6 tables. Partial update failures create silent data divergence. Every write path requires coordinated multi-row updates that normalized schemas enforce via a single FK update.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Read Latency</span>
+          <span class="mpill mp-down">↓ Write Complexity</span>
+          <span class="mpill mp-down">↓ Storage Efficiency</span>
+          <span class="mpill mp-down">↓ Update Consistency Risk</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T10 -->
+    <div class="card s2-card">
+      <div class="card-title"><span class="card-pin">📌</span> Event Sourcing <span class="vs">vs.</span> State-Based Storage</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Event Sourcing</strong> when the full audit trail IS the primary business requirement — financial ledgers, compliance systems, collaborative document history. Current state is a derived projection; the event log is the authoritative record.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Query simplicity and operational familiarity</strong> — you cannot SELECT the current balance; you must replay 10,000 events. Stream position management, snapshot strategies, projection rebuild times, and eventual consistency windows are non-trivial engineering burdens that most systems don't need.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Audit Completeness</span>
+          <span class="mpill mp-down">↓ Query Simplicity</span>
+          <span class="mpill mp-down">↓ Operational Complexity</span>
+          <span class="mpill mp-up">↑ Temporal Query Support</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T11 -->
+    <div class="card s2-card">
+      <div class="card-title"><span class="card-pin">📌</span> Read-Heavy Indexing <span class="vs">vs.</span> Write-Heavy Indexing</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Read-heavy indexing strategy</strong> (composite indexes, covering indexes, partial indexes) when SELECT performance is the SLA constraint — e-commerce product search, reporting queries, API read paths serving millions of users.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Write throughput</strong> — every additional index is an additional B-tree write on every INSERT/UPDATE/DELETE. A table with 12 indexes on a high-frequency write path (order events, telemetry ingestion) can have 3–5× write amplification. Index bloat also degrades VACUUM performance in PostgreSQL.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Read P99</span>
+          <span class="mpill mp-down">↓ Write Throughput</span>
+          <span class="mpill mp-down">↓ Storage (per index)</span>
+          <span class="mpill mp-neut">~ VACUUM Cost ↑</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T12 -->
+    <div class="card s2-card">
+      <div class="card-title"><span class="card-pin">📌</span> Strong Consensus (Raft/Paxos) <span class="vs">vs.</span> Eventual Consistency</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Eventual consistency</strong> (Dynamo-style, CRDTs) for globally distributed, availability-first systems — shopping cart state, DNS propagation, social media likes. Accepts stale reads in exchange for write availability during partition.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Linearizability</strong> — two clients reading from different replicas can see different values simultaneously. For financial balances, inventory counters, or any system where stale reads cause incorrect business decisions, eventual consistency is architecturally wrong regardless of performance benefits.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Write Availability</span>
+          <span class="mpill mp-up">↑ Global Latency</span>
+          <span class="mpill mp-down">↓ Read Correctness</span>
+          <span class="mpill mp-down">↓ Conflict Resolution Complexity</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 3 — MESSAGING & EVENT-DRIVEN INFRASTRUCTURE
+═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap"></div>
+<section class="section" id="s3">
+  <div class="section-banner">
+    <span class="sec-num" style="color:var(--c3)">03</span>
+    <div>
+      <div class="sec-label" style="color:var(--c3)">Section 3</div>
+      <div class="sec-title">Messaging & Event-Driven Infrastructure</div>
+    </div>
+    <span class="sec-count">6 Trade-Offs</span>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- T13 -->
+    <div class="card s3-card">
+      <div class="card-title"><span class="card-pin">📌</span> At-Least-Once <span class="vs">vs.</span> Exactly-Once Delivery</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>At-least-once</strong> with idempotent consumers for 95% of messaging scenarios — simpler, higher throughput, no transaction coordinator overhead. Consumer deduplication via Redis SETNX achieves the same outcome as exactly-once with 15% less broker CPU.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Simplicity at the consumer</strong> — every consumer must implement idempotency logic. A non-idempotent consumer processing a duplicate payment event double-charges a customer. The burden of correctness shifts entirely from the broker to the application layer.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Broker Throughput</span>
+          <span class="mpill mp-down">↓ Consumer Complexity</span>
+          <span class="mpill mp-neut">~ Kafka EOS overhead ~15%</span>
+          <span class="mpill mp-up">↑ Operational Simplicity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T14 -->
+    <div class="card s3-card">
+      <div class="card-title"><span class="card-pin">📌</span> Message Queue (RabbitMQ) <span class="vs">vs.</span> Event Streaming (Kafka)</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Kafka</strong> when you need a durable, replayable, ordered event log that multiple independent consumer groups can read independently — audit trail, event sourcing, stream processing. Message is not deleted after consumption; it is a log entry.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Operational simplicity and per-message routing flexibility</strong> — Kafka has no per-message TTL, no dead-letter exchange pattern, no priority queues, and no direct consumer ACK/NACK semantics. For task-queue workloads (send email, process payment), RabbitMQ's routing topology is 10× simpler to operate.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Replay Capability</span>
+          <span class="mpill mp-up">↑ Multi-Consumer Fan-Out</span>
+          <span class="mpill mp-down">↓ Routing Flexibility</span>
+          <span class="mpill mp-down">↓ Ops Simplicity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T15 -->
+    <div class="card s3-card">
+      <div class="card-title"><span class="card-pin">📌</span> Polling <span class="vs">vs.</span> WebSockets / SSE</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>WebSockets/SSE</strong> when sub-second real-time delivery to browser clients is a hard requirement — live dashboards, collaborative tools, chat, live auction bidding. Polling at 1-second intervals generates 1 million unnecessary HTTP requests per day per 12 active users.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Stateless infrastructure compatibility</strong> — persistent WebSocket connections require sticky sessions or a Redis SignalR backplane. Kubernetes pod autoscaling creates connection drain events. CDNs and load balancers require explicit WebSocket support configuration. Polling requires zero infrastructure changes.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Real-Time Fidelity</span>
+          <span class="mpill mp-down">↓ Infrastructure Complexity</span>
+          <span class="mpill mp-up">↑ Server Push Efficiency</span>
+          <span class="mpill mp-down">↓ Horizontal Scaling Ease</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T16 -->
+    <div class="card s3-card">
+      <div class="card-title"><span class="card-pin">📌</span> In-Memory Broker <span class="vs">vs.</span> Persistent Broker</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>In-memory broker</strong> (Redis Streams, MassTransit InMemory transport) for development, testing, and low-criticality async workflows where message loss on restart is acceptable and operational simplicity outweighs durability requirements.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Durability and replay</strong> — a pod restart during a traffic spike loses every in-flight message permanently. For payment events, shipment confirmations, or audit records, in-memory transport is an architectural liability that manifests as silent data loss under deployment pressure.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Throughput (no disk I/O)</span>
+          <span class="mpill mp-down">↓ Durability</span>
+          <span class="mpill mp-up">↑ Ops Simplicity</span>
+          <span class="mpill mp-down">↓ Replay on Failure</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T17 -->
+    <div class="card s3-card">
+      <div class="card-title"><span class="card-pin">📌</span> Synchronous Request/Response <span class="vs">vs.</span> Async Fire-and-Forget</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Async fire-and-forget</strong> when the caller does not need the result immediately and downstream processing time is variable — email dispatch, PDF generation, analytics ingestion. Eliminates downstream latency from the critical response path entirely.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Immediate failure visibility and transactional coupling</strong> — if the async consumer fails silently, the caller's 200 OK response has already been sent. The user sees success; the operation never completed. Requires dead-letter queues, retry policies, and consumer monitoring to prevent silent data loss.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Response Latency</span>
+          <span class="mpill mp-down">↓ Failure Observability</span>
+          <span class="mpill mp-up">↑ Throughput</span>
+          <span class="mpill mp-down">↓ UX Error Feedback</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T18 -->
+    <div class="card s3-card">
+      <div class="card-title"><span class="card-pin">📌</span> Transactional Outbox <span class="vs">vs.</span> Dual-Write Anti-Pattern</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Transactional Outbox</strong> always, for any system that saves state to a DB and publishes an event. Write the event to an outbox table in the same DB transaction as the state change. A relay publishes to the broker after commit — guaranteed at-least-once, no distributed transaction required.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Simplicity and latency</strong> — the outbox relay introduces 100–500ms additional delivery latency versus a direct publish. You now own and operate a relay process, a DB outbox table, and a processed-message log. The dual-write is simpler to implement and will silently lose events under the exact load conditions you cannot predict.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Message Durability</span>
+          <span class="mpill mp-down">↓ Publish Latency (+relay)</span>
+          <span class="mpill mp-up">↑ Data Consistency</span>
+          <span class="mpill mp-down">↓ Implementation Simplicity</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 4 — .NET CORE RUNTIME & MEMORY PARADIGMS
+═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap"></div>
+<section class="section" id="s4">
+  <div class="section-banner">
+    <span class="sec-num" style="color:var(--c4)">04</span>
+    <div>
+      <div class="sec-label" style="color:var(--c4)">Section 4</div>
+      <div class="sec-title">.NET Core Runtime & Memory Paradigms</div>
+    </div>
+    <span class="sec-count">6 Trade-Offs</span>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- T19 -->
+    <div class="card s4-card">
+      <div class="card-title"><span class="card-pin">📌</span> Dapper (Micro-ORM) <span class="vs">vs.</span> EF Core (Full ORM)</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Dapper</strong> on read-critical hot paths — single-table SELECTs, reporting queries, latency-sensitive API endpoints. Raw SQL with near-zero .NET overhead. No change tracker, no proxy generation, no LINQ compilation cache lookup. 2–5ms saved per query on high-frequency paths.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Entity graph management, change tracking, and migration tooling</strong> — complex object graphs (Order with 6 navigation properties) require hand-written multi-join SQL and manual object construction. No <code>dotnet ef migrations add</code>. Schema evolution becomes a manual SQL discipline.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Query Latency</span>
+          <span class="mpill mp-up">↑ Memory Allocation ↓</span>
+          <span class="mpill mp-down">↓ Developer Productivity (complex writes)</span>
+          <span class="mpill mp-down">↓ Migration Tooling</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T20 -->
+    <div class="card s4-card">
+      <div class="card-title"><span class="card-pin">📌</span> Structs <span class="vs">vs.</span> Classes in Hot Paths</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Structs (<code>readonly struct</code>)</strong> for small, frequently-allocated value types in tight loops — coordinate pairs, color values, market tick data, SIMD-eligible numeric batches. Stack allocation eliminates GC pressure and L1 cache thrashing in hot paths at 100k+ allocations/second.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Reference semantics and inheritance</strong> — structs copy by value on every assignment and method parameter pass. A 64-byte struct passed to 5 methods copies 320 bytes. A boxing operation (casting to <code>object</code> or interface) heap-allocates the struct, defeating the entire optimization.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ GC Pressure ↓</span>
+          <span class="mpill mp-up">↑ Cache Locality</span>
+          <span class="mpill mp-down">↓ Copy Cost at Size</span>
+          <span class="mpill mp-down">↓ Boxing Risk</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T21 -->
+    <div class="card s4-card">
+      <div class="card-title"><span class="card-pin">📌</span> <code>Task.Run</code> Offload <span class="vs">vs.</span> Native <code>async/await</code></div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Native <code>async/await</code></strong> for all I/O-bound work — HTTP calls, DB queries, file reads. Releases the thread pool thread during the I/O wait with zero additional thread creation. At 10,000 concurrent requests, this is the difference between 10 threads and 10,000 threads.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong><code>Task.Run</code> without allocation cost</strong> — wrapping synchronous CPU-bound work in <code>Task.Run</code> queues to the thread pool and adds task allocation overhead. <code>Task.Run</code> on an I/O path that already has native async support doubles thread pool consumption with zero benefit.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Throughput/Thread</span>
+          <span class="mpill mp-up">↑ Scalability</span>
+          <span class="mpill mp-down">↓ Debugging Complexity</span>
+          <span class="mpill mp-neut">~ SynchronizationContext Risk</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T22 -->
+    <div class="card s4-card">
+      <div class="card-title"><span class="card-pin">📌</span> AOT Compilation <span class="vs">vs.</span> JIT Compilation</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>AOT (Native AOT in .NET 8+)</strong> for serverless functions, CLI tools, and microservices where cold start latency and binary size are critical constraints. Startup time drops from 400ms to 12ms. Memory footprint reduced by 60–70% — critical for AWS Lambda billing.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Runtime adaptability and reflection-based libraries</strong> — AOT requires all code paths to be known at compile time. <code>System.Reflection</code>, dynamic code generation, and runtime type discovery are broken or heavily restricted. Most serialization libraries (Newtonsoft.Json pre-v13), DI containers using reflection, and ORM proxies require explicit AOT configuration or fail silently.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Cold Start ×30 faster</span>
+          <span class="mpill mp-up">↑ Binary Size ↓</span>
+          <span class="mpill mp-down">↓ Reflection Compatibility</span>
+          <span class="mpill mp-down">↓ Build Time ↑</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T23 -->
+    <div class="card s4-card">
+      <div class="card-title"><span class="card-pin">📌</span> <code>Span&lt;T&gt;</code> / <code>Memory&lt;T&gt;</code> <span class="vs">vs.</span> Array Allocation</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong><code>Span&lt;T&gt;</code></strong> in high-frequency parsing, serialization, and protocol implementation hot paths — CSV parsing, binary protocol decoding, string manipulation. Slices existing memory with zero allocation; GC pressure drops to near-zero in tight loops at 1M+ operations/second.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Storage and async compatibility</strong> — <code>Span&lt;T&gt;</code> is a ref struct; it cannot be stored as a class field, cannot cross <code>await</code> boundaries, cannot be used in async methods. Any use across async boundaries requires <code>Memory&lt;T&gt;</code>, which adds heap allocation overhead that partially offsets the optimization.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Allocation Rate ↓ 95%</span>
+          <span class="mpill mp-up">↑ GC Pause ↓</span>
+          <span class="mpill mp-down">↓ Async Compatibility</span>
+          <span class="mpill mp-down">↓ Code Complexity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T24 -->
+    <div class="card s4-card">
+      <div class="card-title"><span class="card-pin">📌</span> <code>IMemoryCache</code> (In-Process) <span class="vs">vs.</span> <code>IDistributedCache</code> (Redis)</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong><code>IMemoryCache</code></strong> for the absolute lowest-latency cache tier — nanosecond access, no network, no serialization. Ideal as L1 in a multi-tier cache strategy for the top 1,000 hottest items. A single Redis round trip (500μs) costs 5,000× more than an in-process hit.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Cache coherence across pods</strong> — each Kubernetes pod has its own <code>IMemoryCache</code> with no synchronization. Pod A serves stale data for 30 seconds after Pod B processes an update. For multi-pod deployments, stale reads are guaranteed unless Redis pub/sub invalidation is implemented on top.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Latency (nanoseconds)</span>
+          <span class="mpill mp-down">↓ Cross-Pod Coherence</span>
+          <span class="mpill mp-up">↑ Zero Network Cost</span>
+          <span class="mpill mp-down">↓ Pod-Restart Cache Loss</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION 5 — ENGINEERING MANAGEMENT & PROCESS
+═══════════════════════════════════════════════════════════════ -->
+<div class="section-gap"></div>
+<section class="section" id="s5">
+  <div class="section-banner">
+    <span class="sec-num" style="color:var(--c5)">05</span>
+    <div>
+      <div class="sec-label" style="color:var(--c5)">Section 5</div>
+      <div class="sec-title">Engineering Management & Process</div>
+    </div>
+    <span class="sec-count">6 Trade-Offs</span>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- T25 -->
+    <div class="card s5-card">
+      <div class="card-title"><span class="card-pin">📌</span> Feature Velocity <span class="vs">vs.</span> Full Test Coverage</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Targeted test coverage</strong> — test the domain logic and the integration seams that fail in production. 80% coverage on business-critical paths beats 95% coverage including trivial getters. Every additional test that adds no failure-detection value is a maintenance debt paid by the next engineer at 3 AM.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Regression confidence at scale</strong> — below a critical coverage threshold, refactoring becomes an act of faith. A team that ships fast with low coverage will eventually ship a regression that takes 3× longer to fix than the original feature took to build. Change Failure Rate climbs silently.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Lead Time</span>
+          <span class="mpill mp-down">↓ Change Failure Rate Protection</span>
+          <span class="mpill mp-up">↑ Initial Velocity</span>
+          <span class="mpill mp-down">↓ Refactor Confidence</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T26 -->
+    <div class="card s5-card">
+      <div class="card-title"><span class="card-pin">📌</span> Generalist Engineers <span class="vs">vs.</span> Deep Specialists</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Generalists</strong> in early-stage or high-change-rate environments — a generalist can own a feature end-to-end (API, DB, frontend, infra), reducing handoff latency and communication overhead. Small teams with generalists ship faster than small teams with specialists who block on each other.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Depth at the hard problems</strong> — a generalist building a high-frequency trading engine, a custom database storage engine, or a real-time ML inference pipeline will produce a system that works until it doesn't. Depth specialization is irreplaceable when the problem domain has a steep asymmetric failure cost.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Feature Velocity (small team)</span>
+          <span class="mpill mp-down">↓ Technical Ceiling</span>
+          <span class="mpill mp-up">↑ Bus Factor</span>
+          <span class="mpill mp-down">↓ Peak System Performance</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T27 -->
+    <div class="card s5-card">
+      <div class="card-title"><span class="card-pin">📌</span> Internal Tooling <span class="vs">vs.</span> SaaS Outsourcing</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>SaaS outsourcing</strong> for any capability that is not a core business differentiator — authentication (Auth0), email delivery (SendGrid), payments (Stripe), observability (Datadog). Outsourcing buys you time to focus engineering capacity on what actually differentiates the product.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Cost control at scale and data sovereignty</strong> — Datadog at 10 engineers costs $3k/month. At 200 engineers with full APM, logs, and synthetics, it costs $80k/month. Building internal observability at that scale costs $200k once. SaaS lock-in and vendor price increases become strategic risks at growth stage.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Time to Market</span>
+          <span class="mpill mp-down">↓ Long-Term Cost Efficiency</span>
+          <span class="mpill mp-up">↑ Ops Burden ↓</span>
+          <span class="mpill mp-down">↓ Data Control</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T28 -->
+    <div class="card s5-card">
+      <div class="card-title"><span class="card-pin">📌</span> Long-Lived Feature Branches <span class="vs">vs.</span> Trunk-Based Development</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Trunk-Based Development</strong> with feature flags — merge to main daily, control visibility with flags, deploy continuously. Eliminates merge conflict hell, keeps integration feedback fast, and is the DORA-validated path to elite deployment frequency.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Feature isolation simplicity</strong> — trunk-based development requires disciplined feature flag management, which is its own operational burden. A team that merges half-finished features to main without proper flag discipline ships broken UI to production before it's ready. Flag debt compounds as fast as tech debt.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Deploy Frequency (DORA)</span>
+          <span class="mpill mp-up">↑ Integration Feedback Speed</span>
+          <span class="mpill mp-down">↓ Feature Flag Mgmt Cost</span>
+          <span class="mpill mp-down">↓ Merge Conflict Risk ↓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T29 -->
+    <div class="card s5-card">
+      <div class="card-title"><span class="card-pin">📌</span> Platform Team (Centralized Infra) <span class="vs">vs.</span> Embedded SRE</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Platform Team</strong> at 30+ engineers — centralize Kubernetes, CI/CD pipelines, observability, and security tooling into a team that product teams consume as a service. Eliminates duplicated infrastructure knowledge across teams and standardizes the "paved road."</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Responsiveness and context</strong> — a centralized platform team becomes a bottleneck for product teams that need custom infrastructure fast. Every non-standard request becomes a platform roadmap negotiation. Product teams lose the ability to move at their own velocity when their critical path runs through another team's backlog.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Standardization</span>
+          <span class="mpill mp-up">↑ Security Consistency</span>
+          <span class="mpill mp-down">↓ Product Team Autonomy</span>
+          <span class="mpill mp-down">↓ Custom Infra Speed</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- T30 -->
+    <div class="card s5-card">
+      <div class="card-title"><span class="card-pin">📌</span> Rewrite <span class="vs">vs.</span> Incremental Refactor (Strangler Fig)</div>
+      <div class="card-row">
+        <span class="row-label choose">Choose for</span>
+        <span class="row-text"><strong>Strangler Fig incremental refactor</strong> in almost every case — extract one bounded context at a time, run old and new in parallel, cut over by route. Business continuity is maintained throughout. Rewrites have a near-100% track record of taking 3× longer than estimated and delivering less than the original system.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label lose">Lose</span>
+        <span class="row-text"><strong>Clean-slate architecture and the ability to abandon legacy constraints</strong> — a Strangler Fig refactor carries the original system's data model, API contracts, and business logic assumptions forward by default. Some foundational mistakes — a globally shared mutable database schema, a monolithic auth model — cannot be fixed incrementally without heroic effort.</span>
+      </div>
+      <div class="card-row">
+        <span class="row-label metric">Metrics</span>
+        <div class="metric-pills">
+          <span class="mpill mp-up">↑ Risk Reduction</span>
+          <span class="mpill mp-up">↑ Business Continuity</span>
+          <span class="mpill mp-down">↓ Architectural Clean Slate</span>
+          <span class="mpill mp-down">↓ Legacy Constraint Escape</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-gap"></div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="ft-text">
+    The Trade-Offs Matrix · Principal Systems Architect Reference · v3.1<br>
+    30 Trade-Offs · 5 Domains · Distributed · Database · Messaging · .NET · Engineering Management<br>
+    Every decision listed here is correct in some context and catastrophically wrong in another.
+  </div>
+</footer>
+
+</body>
+</html>

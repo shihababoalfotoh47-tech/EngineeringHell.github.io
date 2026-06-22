@@ -1,0 +1,1627 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Engineering Articles — Backend & Software Industry Deep Dives</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:     #0b0e13;
+      --s1:     #0f1318;
+      --s2:     #13181f;
+      --s3:     #181e27;
+      --border: #1e2735;
+      --text:   #e8eef6;
+      --muted:  #5a7090;
+      --muted2: #8aa3c0;
+      --green:  #10b981;
+      --blue:   #3b82f6;
+      --amber:  #f59e0b;
+      --purple: #8b5cf6;
+      --red:    #ef4444;
+      --cyan:   #06b6d4;
+      --rose:   #f43f5e;
+      --mono:   'Cascadia Code','Fira Code','Courier New',monospace;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: Georgia, 'Times New Roman', serif; }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--s1); border-bottom: 1px solid var(--border);
+      padding: 0 32px; display: flex; align-items: center;
+      justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-brand { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .topbar-brand span { color: var(--green); }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .topbar-tag { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; color: var(--muted2); letter-spacing: 1px; }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 860px; margin: 0 auto; padding: 72px 24px 56px;
+      text-align: center;
+    }
+    .hero-kicker { font-family: 'Segoe UI', sans-serif; font-size: 0.7rem; color: var(--green); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; line-height: 1.1; margin-bottom: 16px; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .hero-sub { font-size: 1rem; color: var(--muted2); line-height: 1.75; margin-bottom: 32px; font-family: 'Segoe UI', sans-serif; max-width: 580px; margin-left: auto; margin-right: auto; }
+    .hero-stats { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; font-family: 'Segoe UI', sans-serif; }
+    .hs-item { text-align: center; }
+    .hs-val { font-size: 1.5rem; font-weight: 800; }
+    .hs-key { font-size: 0.65rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+    /* ── FILTERS ── */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 24px 40px; font-family: 'Segoe UI', sans-serif; }
+    .fbtn { font-size: 0.72rem; padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); color: var(--muted2); background: transparent; cursor: pointer; transition: all 0.15s; }
+    .fbtn:hover, .fbtn.active { border-color: var(--green); color: var(--green); background: rgba(16,185,129,0.07); }
+
+    /* ── LAYOUT ── */
+    .page { max-width: 1240px; margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ── FEATURED ── */
+    .featured { margin-bottom: 48px; }
+    .feat-label { font-family: 'Segoe UI', sans-serif; font-size: 0.65rem; letter-spacing: 3px; color: var(--amber); text-transform: uppercase; margin-bottom: 14px; }
+    .feat-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2px; background: var(--border); }
+    @media(max-width:768px){ .feat-grid { grid-template-columns: 1fr; } }
+
+    /* ── ARTICLE CARD ── */
+    .article-card {
+      background: var(--s1); padding: 28px;
+      cursor: pointer; transition: background 0.15s;
+      position: relative; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .article-card:hover { background: var(--s2); }
+    .article-card.large { padding: 36px; }
+
+    .ac-category {
+      font-family: 'Segoe UI', sans-serif; font-size: 0.62rem;
+      letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700;
+      margin-bottom: 12px; display: inline-block; padding: 3px 10px;
+      border-radius: 3px;
+    }
+    .cat-backend   { color: #10b981; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); }
+    .cat-dotnet    { color: #8b5cf6; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); }
+    .cat-db        { color: #3b82f6; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); }
+    .cat-arch      { color: #f59e0b; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+    .cat-security  { color: #ef4444; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); }
+    .cat-perf      { color: #06b6d4; background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.2); }
+    .cat-devops    { color: #f43f5e; background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.2); }
+    .cat-career    { color: #a78bfa; background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.2); }
+
+    .ac-title { font-size: 1.15rem; font-weight: 700; line-height: 1.35; color: var(--text); margin-bottom: 10px; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .article-card.large .ac-title { font-size: 1.55rem; }
+    .ac-excerpt { font-size: 0.87rem; color: var(--muted2); line-height: 1.7; margin-bottom: 16px; flex: 1; font-family: 'Segoe UI', sans-serif; }
+    .ac-meta { display: flex; align-items: center; gap: 12px; font-family: 'Segoe UI', sans-serif; flex-wrap: wrap; }
+    .ac-read-time { font-size: 0.68rem; color: var(--muted); }
+    .ac-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actag { font-size: 0.6rem; font-family: var(--mono); padding: 2px 7px; border-radius: 3px; background: var(--s3); color: var(--muted2); border: 1px solid var(--border); }
+    .ac-read-btn { margin-top: 16px; font-family: 'Segoe UI', sans-serif; font-size: 0.75rem; color: var(--green); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+
+    /* ── REGULAR GRID ── */
+    .section-title { font-family: 'Segoe UI', sans-serif; font-size: 0.65rem; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 14px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .articles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2px; background: var(--border); margin-bottom: 2px; }
+
+    /* ── MODAL ── */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; overflow-y: auto; padding: 30px 16px; }
+    .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+    .modal { background: var(--s1); max-width: 760px; width: 100%; border: 1px solid var(--border); position: relative; }
+    .modal-close { position: absolute; top: 16px; right: 18px; background: var(--s2); border: 1px solid var(--border); color: var(--muted2); width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: sans-serif; z-index: 5; transition: color 0.2s; }
+    .modal-close:hover { color: var(--text); }
+
+    /* article reading view */
+    .article-reading { padding: 48px 52px 52px; }
+    @media(max-width:600px){ .article-reading { padding: 28px 20px 36px; } }
+    .ar-cat { font-family: 'Segoe UI', sans-serif; font-size: 0.62rem; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; margin-bottom: 14px; }
+    .ar-title { font-family: 'Segoe UI', system-ui, sans-serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 900; line-height: 1.2; color: var(--text); margin-bottom: 14px; }
+    .ar-meta { display: flex; gap: 16px; align-items: center; font-family: 'Segoe UI', sans-serif; font-size: 0.75rem; color: var(--muted2); margin-bottom: 28px; flex-wrap: wrap; }
+    .ar-divider { height: 1px; background: var(--border); margin-bottom: 28px; }
+    .ar-body { font-size: 1rem; line-height: 1.85; color: #c8d8ec; }
+    .ar-body p { margin-bottom: 20px; }
+    .ar-body h2 { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 1.25rem; font-weight: 800; color: var(--text); margin: 32px 0 12px; }
+    .ar-body h3 { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 1rem; font-weight: 700; color: #a5c0e0; margin: 24px 0 8px; }
+    .ar-body ul, .ar-body ol { padding-left: 22px; margin-bottom: 18px; }
+    .ar-body li { margin-bottom: 8px; }
+    .ar-body strong { color: var(--text); font-weight: 700; }
+    .ar-body em { color: #fde68a; font-style: normal; font-weight: 600; }
+    .ar-body code { font-family: var(--mono); font-size: 0.84rem; background: #060a10; color: #7dd3fc; padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; }
+    .ar-body pre { background: #050810; border: 1px solid var(--border); padding: 20px; overflow-x: auto; margin: 18px 0; border-radius: 4px; }
+    .ar-body pre code { background: none; border: none; padding: 0; font-size: 0.82rem; color: #86efac; line-height: 1.65; }
+    .ar-body blockquote { border-left: 3px solid var(--green); padding-left: 18px; margin: 20px 0; color: var(--muted2); font-style: italic; }
+    .ar-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .ar-tag { font-family: var(--mono); font-size: 0.65rem; padding: 4px 10px; border: 1px solid var(--border); color: var(--muted2); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<nav class="topbar">
+  <div class="topbar-brand">Dev<span>Articles</span></div>
+  <div class="topbar-right">
+    <span class="topbar-tag">Backend · Architecture · .NET · DevOps</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-kicker">Engineering Publication</div>
+  <h1>Deep-Dive Articles for<br>Backend Engineers</h1>
+  <p class="hero-sub">Real-world engineering knowledge across distributed systems, .NET, databases, security, performance, and the career realities nobody else writes about.</p>
+  <div class="hero-stats">
+    <div class="hs-item"><div class="hs-val" style="color:var(--green)">18</div><div class="hs-key">Articles</div></div>
+    <div class="hs-item"><div class="hs-val" style="color:var(--blue)">7</div><div class="hs-key">Topics</div></div>
+    <div class="hs-item"><div class="hs-val" style="color:var(--amber)">∞</div><div class="hs-key">Depth</div></div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <button class="fbtn active" data-filter="all">All</button>
+  <button class="fbtn" data-filter="backend">Backend</button>
+  <button class="fbtn" data-filter="dotnet">.NET</button>
+  <button class="fbtn" data-filter="database">Database</button>
+  <button class="fbtn" data-filter="architecture">Architecture</button>
+  <button class="fbtn" data-filter="security">Security</button>
+  <button class="fbtn" data-filter="performance">Performance</button>
+  <button class="fbtn" data-filter="devops">DevOps</button>
+  <button class="fbtn" data-filter="career">Career</button>
+</div>
+
+<!-- PAGE -->
+<div class="page" id="articleGrid">
+
+  <!-- FEATURED -->
+  <div class="featured">
+    <div class="feat-label">◈ Featured Articles</div>
+    <div class="feat-grid" id="featuredGrid">
+
+      <div class="article-card large" data-cat="backend architecture"
+        data-title="Why Your Microservices Architecture Is Actually a Distributed Monolith"
+        data-category="Architecture" data-cat-class="cat-arch"
+        data-read="14 min read"
+        data-tags="Microservices,Distributed Systems,Architecture,Coupling"
+        data-content="
+## The Uncomfortable Truth
+
+You migrated to microservices. You have 19 services, 4 Kubernetes namespaces, and a deploy pipeline that would make a DevOps engineer weep. And yet your system still deploys as a unit, still fails as a unit, and still requires three engineers to understand the full call graph of a single user request.
+
+Congratulations. You built a distributed monolith. It is objectively worse in every measurable dimension than the monolith you started with.
+
+## What a Distributed Monolith Actually Is
+
+A distributed monolith is a system that has been split into separate deployable units while retaining the coupling characteristics of a monolith. The giveaways:
+
+- **Shared database:** OrderService and InventoryService both write to the same PostgreSQL instance, with direct cross-schema queries.
+- **Synchronous chains:** UserService calls OrderService calls InventoryService calls ProductService. One slow service stalls the entire chain. No circuit breakers.
+- **Coordinated deployments:** You cannot deploy Service A without deploying Service B because they share a schema migration, a contract expectation, or a configuration key.
+- **Implicit contracts:** Services communicate via undocumented field presence rather than versioned, explicit contracts. Changing a field in one service breaks three others silently.
+
+## The Root Cause: Coupling Is a Social Problem
+
+Microservices boundaries should follow **bounded contexts** — the natural domain seams in your business. They do not follow:
+
+- Team boundaries drawn by org chart
+- Database table ownership
+- 'We should have one service per resource' REST thinking
+- 'Netflix has 500 services so we should too' conference talk thinking
+
+Most distributed monoliths exist because teams split their codebase without first splitting their data model and communication patterns. You can have 50 services sharing one database. That is not microservices. That is a deployment pipeline problem cosplaying as an architecture.
+
+## The Actual Diagnostic Test
+
+Run this test on your architecture:
+
+1. Can Service A be deployed on a different schedule than Service B without any coordination?
+2. Can Service A's database schema change without affecting any other service?
+3. If Service B is down, does Service A degrade gracefully or does it also go down?
+4. Does a new engineer need to understand 5 other services to safely change Service A?
+
+If any answer is 'No,' you have coupling. The number of services is irrelevant. You have one logical system fragmented across multiple deployment units.
+
+## The Fix: Work Backwards from Independence
+
+Real service independence requires:
+
+- **Database ownership:** Each service owns its data. No cross-service direct DB access. Ever. Other services subscribe to events and maintain their own read models.
+- **Async communication by default:** State-changing operations communicate via events (Kafka, RabbitMQ). Synchronous calls are reserved for queries where the caller genuinely cannot proceed without the answer.
+- **Explicit versioned contracts:** Every inter-service API is a versioned contract. Breaking changes require a parallel path — run v1 and v2 simultaneously until all consumers migrate.
+- **Independent deployability as a hard rule:** If you cannot deploy a service independently without a coordination ceremony, that service is not done being decomposed.
+
+## The Honest Recommendation
+
+For most teams under 50 engineers: **a well-structured modular monolith with clean internal boundaries delivers better deployment frequency, lower change failure rate, and lower MTTR than a premature microservices architecture.** DORA research confirms this repeatedly.
+
+Microservices solve an organizational scale problem. They are not a technical optimization for small teams. The marginal complexity cost of distribution should be paid only when the benefit of independent scalability, independent deployability, or independent team ownership genuinely exists.
+
+Start with a modular monolith. Extract services when a bounded context has genuinely different scaling characteristics, different deployment cadence, or genuinely different team ownership. Not before.
+
+> **The rule:** Every service boundary you add multiplies your operational complexity. Make sure the benefit you're buying is worth the price you're paying.
+      ">
+        <span class="ac-category cat-arch">Architecture</span>
+        <div class="ac-title">Why Your Microservices Architecture Is Actually a Distributed Monolith</div>
+        <p class="ac-excerpt">You have 19 services, 4 Kubernetes namespaces, and a deployment pipeline that requires three engineers to coordinate. You don't have microservices. You have a distributed monolith — and it's objectively worse than what you started with.</p>
+        <div class="ac-meta">
+          <span class="ac-read-time">14 min read</span>
+          <div class="ac-tags"><span class="actag">Microservices</span><span class="actag">Distributed Systems</span><span class="actag">Coupling</span></div>
+        </div>
+        <div class="ac-read-btn">Read Article →</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:2px;background:var(--border);">
+
+        <div class="article-card" data-cat="dotnet performance"
+          data-title="The .NET Async Trap: Why Your Async Code Is Secretly Synchronous"
+          data-category=".NET" data-cat-class="cat-dotnet"
+          data-read="10 min read"
+          data-tags=".NET,Async,Performance,ThreadPool"
+          data-content="
+## The Dangerous Illusion
+
+You marked your method `async`. You used `await`. You feel good about it. The problem: there are at least four common patterns that silently convert your async code into blocking synchronous code — and two of them are probably in your production codebase right now.
+
+## Pattern 1: The .Result and .Wait() Deadlock
+
+```csharp
+// This deadlocks in ASP.NET Framework contexts
+public string GetData()
+{
+    return _service.GetDataAsync().Result; // DEADLOCK
+}
+```
+
+In ASP.NET Framework (not Core), there is a single-threaded SynchronizationContext. When you call `.Result`, the calling thread blocks waiting for the async operation to complete. The async continuation needs to resume on the SynchronizationContext thread — which is blocked. Classic deadlock. The fix is async all the way down.
+
+## Pattern 2: async void — The Silent Fire
+
+```csharp
+// This swallows exceptions and cannot be awaited
+public async void ProcessEvent(Event e)
+{
+    await _handler.HandleAsync(e); // Exception here = process crash
+}
+```
+
+`async void` methods cannot be awaited. Exceptions thrown inside them are unobserved and will crash the process (in .NET Core) or be silently swallowed. Use `async Task` always, except for event handlers where the signature is forced.
+
+## Pattern 3: Blocking in Hot Loops
+
+```csharp
+// 1000 concurrent requests × Thread.Sleep = thread pool exhaustion
+foreach (var item in items)
+{
+    Thread.Sleep(100); // burns a thread pool thread for 100ms
+    // await Task.Delay(100); // correct — releases the thread
+}
+```
+
+At 1,000 concurrent requests, `Thread.Sleep` holds 1,000 thread pool threads for 100ms each. The thread pool starves. New requests queue. P99 latency explodes. `await Task.Delay` releases the thread during the wait — it costs nothing.
+
+## Pattern 4: Sync-over-Async in Middleware
+
+```csharp
+// ASP.NET Core middleware — sync implementation under async signature
+public Task InvokeAsync(HttpContext ctx)
+{
+    var data = _cache.GetOrCreate(key, entry => {
+        return _db.GetData(); // synchronous DB call inside async middleware
+    });
+    return _next(ctx);
+}
+```
+
+The method signature is async but the implementation blocks on a synchronous database call. The thread is held during the DB round trip. Under load this is indistinguishable from a synchronous endpoint.
+
+## The Correct Mental Model
+
+Async in .NET is not about threads — it is about releasing threads during I/O waits. An async method that never hits I/O provides zero benefit over a synchronous method. An async method that blocks during I/O provides zero benefit over a synchronous method. The benefit only exists when the thread is genuinely released to the pool during an I/O operation.
+
+The test: if your async method never yields (never hits an actual async I/O operation), it runs synchronously on the calling thread, and the `async/await` machinery adds overhead without benefit.
+
+## Diagnosis
+
+Use `dotnet-counters` to monitor `ThreadPool Queue Length` and `ThreadPool Completed Work Items`. If the queue length is growing under load, you have synchronous blocking somewhere in your async pipeline. Use dotTrace or the VS Diagnostic Tools async state machine view to find which awaits are not actually yielding.
+          ">
+          <span class="ac-category cat-dotnet">.NET</span>
+          <div class="ac-title">The .NET Async Trap: Why Your Async Code Is Secretly Synchronous</div>
+          <p class="ac-excerpt">Four common patterns that silently convert async .NET code back into blocking synchronous execution — and how to find them in production.</p>
+          <div class="ac-meta"><span class="ac-read-time">10 min read</span></div>
+          <div class="ac-read-btn">Read Article →</div>
+        </div>
+
+        <div class="article-card" data-cat="database backend"
+          data-title="PostgreSQL Index Strategy: Why 90% of Slow Queries Have Nothing to Do With the Query"
+          data-category="Database" data-cat-class="cat-db"
+          data-read="11 min read"
+          data-tags="PostgreSQL,Indexing,Performance,SQL"
+          data-content="
+## The First Principle
+
+When a query is slow, the query is rarely the problem. The problem is the access path the database chose to retrieve the data. The query is the question. The index strategy is the infrastructure that determines how expensive the answer is to compute.
+
+## Sequential Scans Are Not Failures
+
+PostgreSQL chooses a sequential scan when it believes it is cheaper than an index scan. This is often correct. A sequential scan on a 1,000-row table is faster than an index lookup because the index adds overhead for small data sets. The planner estimates this based on table statistics.
+
+The problem: those statistics go stale. Run `VACUUM ANALYZE` regularly. A table that grew from 1,000 to 10,000,000 rows since the last ANALYZE still has statistics saying it's small. The planner makes wrong decisions. Slow queries follow.
+
+## The Composite Index Order Rule
+
+```sql
+-- Index on (status, created_at, customer_id)
+-- Query: WHERE status = 'active' AND created_at > '2024-01-01'
+-- ✓ Uses the index efficiently — leading columns match
+
+-- Query: WHERE created_at > '2024-01-01'
+-- ✗ Does NOT use the composite index — leading column (status) is skipped
+```
+
+The B-tree index is sorted on the first column, then the second within the first, and so on. A query that skips the leading column cannot use the index's sorted structure. Always put your most selective equality condition first, range conditions last.
+
+## Covering Indexes — The Query That Never Touches the Table
+
+```sql
+-- Table: orders(id, customer_id, status, total, created_at, notes)
+-- Query: SELECT customer_id, total FROM orders WHERE status = 'active'
+
+-- Without covering index: index lookup → table heap fetch for each row
+-- With covering index:
+CREATE INDEX idx_orders_active_covering
+ON orders (status) INCLUDE (customer_id, total);
+-- Query satisfied entirely from the index — zero heap fetches
+```
+
+An index that contains all columns a query needs is a **covering index**. The query never touches the table heap. For read-heavy workloads, covering indexes on hot query patterns are often the single highest-ROI optimization available.
+
+## Partial Indexes — Index Only What You Query
+
+```sql
+-- 95% of orders are 'completed'. Only 5% are 'pending'.
+-- You only ever query pending orders by customer.
+-- Don't index all 10M rows — index only the 500k that matter.
+
+CREATE INDEX idx_orders_pending_customer
+ON orders (customer_id)
+WHERE status = 'pending';
+-- Index contains 500k rows instead of 10M
+-- Writes to completed orders don't update this index
+```
+
+Partial indexes reduce index size, improve write performance (completed orders don't touch this index), and improve query selectivity. They are criminally underused.
+
+## EXPLAIN ANALYZE — Read This Before Anything Else
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+SELECT * FROM orders WHERE customer_id = 123 AND status = 'active';
+```
+
+Read the output from bottom to top. Look for:
+- `Seq Scan` on large tables → missing index
+- `Rows Removed by Filter: 9,990,000` → index used but not selective enough
+- `Buffers: shared hit=0 read=50000` → data not in cache, I/O bound
+- Actual rows >> Estimated rows → stale statistics, run ANALYZE
+
+The actual row count vs estimated row count gap is the most important signal. When they diverge significantly, the planner is making decisions based on wrong information.
+          ">
+          <span class="ac-category cat-db">Database</span>
+          <div class="ac-title">PostgreSQL Index Strategy: Why 90% of Slow Queries Have Nothing to Do With the Query</div>
+          <p class="ac-excerpt">Composite index ordering, covering indexes, partial indexes, and the EXPLAIN ANALYZE output that reveals why your planner is making the wrong choice.</p>
+          <div class="ac-meta"><span class="ac-read-time">11 min read</span></div>
+          <div class="ac-read-btn">Read Article →</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- REGULAR GRID -->
+  <div class="section-title">All Articles</div>
+  <div class="articles-grid" id="mainGrid">
+
+    <!-- ARTICLE 04 -->
+    <div class="article-card" data-cat="security backend"
+      data-title="JWT Security Done Wrong: The Six Mistakes Killing Your Auth Layer"
+      data-category="Security" data-cat-class="cat-security"
+      data-read="12 min read"
+      data-tags="JWT,Security,Auth,API"
+      data-content="
+## The False Confidence of Tokens
+
+JWT is everywhere. It's in every tutorial, every framework starter, every YouTube course. And it is implemented incorrectly in a stunning percentage of production systems. Not broken-incorrectly — just wrong enough to be exploitable under the right conditions.
+
+## Mistake 1: Accepting HS256 When You Expect RS256
+
+```csharp
+// DANGEROUS — algorithm not explicitly whitelisted
+var validationParams = new TokenValidationParameters {
+    IssuerSigningKey = rsaPublicKey
+    // ValidAlgorithms not set — accepts ANY algorithm
+};
+```
+
+If `ValidAlgorithms` is not set, some validators accept HS256 tokens signed with the RS256 public key as the HMAC secret. An attacker who has your public key (it's public!) can forge valid tokens. This is the **Algorithm Confusion Attack**. Always set `ValidAlgorithms = new[] { SecurityAlgorithms.RsaSha256 }`.
+
+## Mistake 2: No Token Revocation Strategy
+
+Short-lived JWTs (15min) with refresh token rotation are the standard. But 'short-lived' means nothing if you cannot revoke a token immediately after a security event (password change, account compromise, logout from all devices).
+
+Add a Redis revocation list: `SET revoked:{jti} 1 EX {remaining_lifetime_seconds}`. Check it on every request. Adds ~0.3ms. Worth it.
+
+## Mistake 3: Sensitive Data in Claims
+
+```json
+{
+  "sub": "user_123",
+  "email": "user@example.com",
+  "internal_salary": 95000,  // visible to anyone who base64-decodes
+  "admin_notes": "probation" // the payload is NOT encrypted
+}
+```
+
+JWT payloads are base64-encoded, not encrypted. Anyone with the token can read every claim. Use JWE (JSON Web Encryption) if claims contain sensitive data, or keep claims minimal.
+
+## Mistake 4: Long-Lived Access Tokens
+
+A 24-hour access token that is stolen grants 24 hours of unauthorized access. There is no middle ground here: use 15-minute access tokens with refresh token rotation. The refresh token rotation pattern detects theft: if a stolen refresh token is reused, both tokens are revoked immediately and the legitimate user is forced to re-authenticate.
+
+## Mistake 5: Clock Skew Misconfiguration
+
+Set `ClockSkew = TimeSpan.FromSeconds(30)`. Never more than 5 minutes. A 5-minute clock skew means tokens are valid for 5 minutes after expiry — an attacker who intercepts a just-expired token has a 5-minute replay window.
+
+## Mistake 6: Storing Tokens in localStorage
+
+localStorage is accessible to any JavaScript on the page. An XSS vulnerability anywhere on your domain exposes every stored token permanently. Store access tokens in memory (JavaScript variable). Store refresh tokens in httpOnly, Secure, SameSite=Strict cookies. They are not accessible to JavaScript — XSS attacks cannot steal them.
+    ">
+      <span class="ac-category cat-security">Security</span>
+      <div class="ac-title">JWT Security Done Wrong: The Six Mistakes Killing Your Auth Layer</div>
+      <p class="ac-excerpt">Algorithm confusion attacks, missing revocation, sensitive claims in plaintext, and the localStorage trap — six JWT implementation failures found in real production systems.</p>
+      <div class="ac-meta"><span class="ac-read-time">12 min read</span><div class="ac-tags"><span class="actag">JWT</span><span class="actag">Security</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 05 -->
+    <div class="article-card" data-cat="backend performance"
+      data-title="Redis Beyond Caching: Five Patterns That Solve Real Production Problems"
+      data-category="Backend" data-cat-class="cat-backend"
+      data-read="13 min read"
+      data-tags="Redis,Caching,Distributed Systems,Rate Limiting"
+      data-content="
+## Redis Is Not a Cache
+
+Redis describes itself as 'an in-memory data structure store.' The word 'cache' does not appear in that description. Most engineers use 5% of what Redis provides and leave 95% on the table. Here are five patterns that solve real problems.
+
+## Pattern 1: Distributed Locking (Redlock-lite)
+
+```csharp
+// Acquire a distributed lock — atomic SETNX + expiry
+var acquired = await db.StringSetAsync(
+    $'lock:{resource}', ownerToken,
+    TimeSpan.FromSeconds(30), When.NotExists);
+
+if (!acquired) return Result.Locked();
+
+try { await DoWork(); }
+finally {
+    // Release ONLY if we still own it — atomic Lua script
+    await db.ScriptEvaluateAsync(ReleaseLua,
+        new RedisKey[] { $'lock:{resource}' },
+        new RedisValue[] { ownerToken });
+}
+```
+
+Use for: distributed job scheduling, inventory reservation, preventing duplicate payment processing. The owner token prevents accidental release of another process's lock after expiry.
+
+## Pattern 2: Token Bucket Rate Limiter
+
+```lua
+-- Atomic Lua script — token bucket per client
+local tokens = tonumber(redis.call('GET', KEYS[1])) or ARGV[1]
+if tokens >= 1 then
+    redis.call('SET', KEYS[1], tokens - 1, 'EX', ARGV[2])
+    return 1 -- allowed
+end
+return 0 -- denied
+```
+
+Lua scripts in Redis are atomic — no race condition between checking and decrementing. Implement per-client rate limiting across a horizontally scaled fleet with a single Redis node.
+
+## Pattern 3: Pub/Sub for Cache Invalidation
+
+When one pod updates data and needs all other pods to evict their local IMemoryCache:
+
+```csharp
+// Publisher (the pod that made the change)
+await subscriber.PublishAsync('cache.invalidate', cacheKey);
+
+// All pods subscribe on startup
+subscriber.Subscribe('cache.invalidate', (channel, key) => {
+    _memoryCache.Remove(key.ToString());
+});
+```
+
+Eliminates stale L1 cache across pods without a centralized coordination service. Eventual consistency: all pods evict within ~1ms of the publish.
+
+## Pattern 4: Sorted Sets for Leaderboards
+
+```csharp
+// O(log N) score update
+await db.SortedSetAddAsync('leaderboard', userId, newScore);
+
+// O(log N + M) range query — top 10
+var top10 = await db.SortedSetRangeByRankWithScoresAsync(
+    'leaderboard', 0, 9, Order.Descending);
+
+// O(log N) rank lookup
+var rank = await db.SortedSetRankAsync('leaderboard', userId, Order.Descending);
+```
+
+Real-time leaderboards, priority queues, and time-window analytics (score = Unix timestamp, member = event ID) are all natural sorted set use cases.
+
+## Pattern 5: HyperLogLog for Unique Visitor Counting
+
+```csharp
+// Count unique daily active users — O(1) memory regardless of user count
+await db.HyperLogLogAddAsync($'dau:{date}', userId);
+var uniqueVisitors = await db.HyperLogLogLengthAsync($'dau:{date}');
+// Accuracy: ~0.81% standard error. Memory: 12KB regardless of cardinality.
+```
+
+Counting 100M unique visitors per day with exact counting requires 100M entries. HyperLogLog provides approximate unique counting in 12KB of memory with 0.81% error — sufficient for analytics, dashboards, and billing approximations.
+    ">
+      <span class="ac-category cat-backend">Backend</span>
+      <div class="ac-title">Redis Beyond Caching: Five Patterns That Solve Real Production Problems</div>
+      <p class="ac-excerpt">Distributed locking, atomic rate limiting, cross-pod cache invalidation, sorted set leaderboards, and HyperLogLog cardinality — the Redis patterns most engineers never reach.</p>
+      <div class="ac-meta"><span class="ac-read-time">13 min read</span><div class="ac-tags"><span class="actag">Redis</span><span class="actag">Patterns</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 06 -->
+    <div class="article-card" data-cat="dotnet backend"
+      data-title="EF Core N+1 Queries: The Silent Performance Killer in Every .NET App"
+      data-category=".NET" data-cat-class="cat-dotnet"
+      data-read="9 min read"
+      data-tags="EF Core,.NET,SQL,Performance,ORM"
+      data-content="
+## The Problem That Hides in Plain Sight
+
+The N+1 query problem is the most common EF Core performance issue in production. It is completely invisible in development with small datasets and catastrophically visible in production with real data. By the time you notice it, it has already been degrading your API latency for months.
+
+## What N+1 Looks Like
+
+```csharp
+// Looks innocent. Generates 1 + N SQL queries.
+var orders = await _db.Orders.ToListAsync();
+foreach (var order in orders)
+{
+    // Lazy load triggers a new SELECT for EACH order
+    Console.WriteLine(order.Customer.Name); // SELECT * FROM Customers WHERE Id = @id
+}
+// 1 query for orders + 1 query per order = N+1
+```
+
+For 800 orders, this generates 801 SQL queries. Each query has connection acquisition overhead. At 100 concurrent users all loading the orders page, this is 80,100 database queries for what should be 100.
+
+## The Fix: Explicit Eager Loading
+
+```csharp
+// Single JOIN query — load Customer with Orders
+var orders = await _db.Orders
+    .Include(o => o.Customer)
+    .Include(o => o.OrderLines)
+        .ThenInclude(l => l.Product)
+    .ToListAsync();
+// 1 query (or 2 with split query) regardless of order count
+```
+
+## The Projection Fix: Load Only What You Need
+
+```csharp
+// Don't load the entity graph if you only need specific fields
+var summaries = await _db.Orders
+    .Where(o => o.Status == OrderStatus.Active)
+    .Select(o => new OrderSummaryDto {
+        Id           = o.Id,
+        CustomerName = o.Customer.Name,     // JOIN without loading full Customer
+        Total        = o.OrderLines.Sum(l => l.Quantity * l.UnitPrice)
+    })
+    .ToListAsync();
+// Single optimized query. No change tracker overhead. No unmapped columns.
+```
+
+## How to Detect It: MiniProfiler
+
+Add MiniProfiler to your development environment. It shows every SQL query generated per HTTP request, with duration and query count. Any endpoint showing 50+ queries is an N+1 candidate. This is non-negotiable tooling for every .NET team using EF Core.
+
+## The Split Query Option
+
+```csharp
+// For large result sets with multiple collection Includes,
+// Cartesian explosion can be worse than N+1
+var orders = await _db.Orders
+    .Include(o => o.OrderLines)
+    .Include(o => o.Tags)
+    .AsSplitQuery() // Separate SELECT per collection — avoids row multiplication
+    .ToListAsync();
+```
+
+`AsSplitQuery` fires separate SELECT statements per collection instead of a single JOIN that multiplies rows. For orders with 10 lines and 5 tags, a single JOIN produces 50 rows per order. Split queries produce 10 + 5 rows separately — dramatically less data transferred.
+
+## The Global Rule
+
+Enable EF Core query logging in development. Set it to log Warning level for queries that exceed 100ms. Every query that takes longer than 100ms in development will likely exceed 1 second in production under load. Fix it before it ships.
+    ">
+      <span class="ac-category cat-dotnet">.NET</span>
+      <div class="ac-title">EF Core N+1 Queries: The Silent Performance Killer in Every .NET App</div>
+      <p class="ac-excerpt">How lazy loading silently generates 800 queries per page load, why you won't see it in development, and the Include/projection patterns that kill it at the root.</p>
+      <div class="ac-meta"><span class="ac-read-time">9 min read</span><div class="ac-tags"><span class="actag">EF Core</span><span class="actag">N+1</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 07 -->
+    <div class="article-card" data-cat="architecture backend"
+      data-title="The Outbox Pattern: Guaranteed Event Delivery Without Two-Phase Commit"
+      data-category="Architecture" data-cat-class="cat-arch"
+      data-read="11 min read"
+      data-tags="Outbox Pattern,Messaging,Reliability,Kafka"
+      data-content="
+## The Dual-Write Problem
+
+Every system that saves state to a database and publishes an event to a broker has this problem:
+
+```csharp
+await _db.SaveChangesAsync();       // Step 1: succeeds
+await _bus.PublishAsync(evt);       // Step 2: network failure
+// State saved. Event lost. Downstream systems never notified.
+// Order created. Inventory never reserved. Customer never emailed.
+```
+
+You cannot make two separate systems (database + message broker) atomic without distributed transactions. Distributed transactions are slow, complex, and unavailable in modern cloud-native stacks. The Outbox Pattern solves this without them.
+
+## How the Outbox Pattern Works
+
+Write the event to an **outbox table in the same database transaction** as the state change. A separate relay process reads the outbox and publishes to the broker. The database transaction is the atomicity boundary — both the state change and the outbox entry commit together or neither does.
+
+```csharp
+// Handler — single transaction, two writes
+await using var tx = await _db.Database.BeginTransactionAsync();
+
+_db.Orders.Add(order);
+_db.OutboxMessages.Add(new OutboxMessage {
+    Id         = Guid.NewGuid(),
+    EventType  = nameof(OrderPlaced),
+    Payload    = JsonSerializer.Serialize(new OrderPlaced(order.Id)),
+    OccurredAt = DateTimeOffset.UtcNow,
+    ProcessedAt= null  // null = not yet published
+});
+
+await _db.SaveChangesAsync();
+await tx.CommitAsync();
+// Both committed or neither — atomicity guaranteed
+```
+
+## The Relay Worker
+
+```csharp
+public class OutboxRelayWorker : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            var messages = await _db.OutboxMessages
+                .Where(m => m.ProcessedAt == null)
+                .OrderBy(m => m.OccurredAt)
+                .Take(50)
+                .ToListAsync(ct);
+
+            foreach (var msg in messages)
+            {
+                await _bus.PublishAsync(msg.EventType, msg.Payload);
+                msg.ProcessedAt = DateTimeOffset.UtcNow;
+            }
+            await _db.SaveChangesAsync(ct);
+            await Task.Delay(500, ct);
+        }
+    }
+}
+```
+
+## At-Least-Once Delivery
+
+The relay delivers at-least-once — if it crashes after publishing but before marking as processed, the message is re-published on restart. Consumers must be idempotent: check if the event has already been processed using a processed-message log keyed on the message ID.
+
+## MassTransit Outbox
+
+MassTransit ships a first-class Outbox implementation that handles the relay, idempotency, and broker integration automatically:
+
+```csharp
+services.AddMassTransit(cfg => {
+    cfg.AddEntityFrameworkOutbox<AppDbContext>(o => {
+        o.UsePostgres();
+        o.UseBusOutbox(); // automatic relay
+    });
+});
+```
+
+Use the framework implementation unless you have specific constraints. The edge cases (concurrent relay instances, relay crash recovery, ordered delivery) are non-trivial to implement correctly from scratch.
+    ">
+      <span class="ac-category cat-arch">Architecture</span>
+      <div class="ac-title">The Outbox Pattern: Guaranteed Event Delivery Without Two-Phase Commit</div>
+      <p class="ac-excerpt">The dual-write problem silently loses events in every system that combines database writes with message publishing. The Outbox Pattern solves it with atomic database transactions and a relay worker.</p>
+      <div class="ac-meta"><span class="ac-read-time">11 min read</span><div class="ac-tags"><span class="actag">Outbox</span><span class="actag">Messaging</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 08 -->
+    <div class="article-card" data-cat="performance backend"
+      data-title="HTTP/2 and gRPC: Why Your Internal Service Communication Is Still Living in 2010"
+      data-category="Performance" data-cat-class="cat-perf"
+      data-read="10 min read"
+      data-tags="gRPC,HTTP/2,Performance,.NET,Protobuf"
+      data-content="
+## The Hidden Cost of REST for Internal Communication
+
+Internal service-to-service communication via REST/JSON is fine for low-frequency calls. Under load it has measurable overhead that accumulates: JSON serialization, text parsing, verbose headers repeated on every request, HTTP/1.1 connection-per-request overhead, and the absence of server-side streaming.
+
+For a service processing 10,000 requests per second with an average payload of 2KB, switching from REST/JSON to gRPC/Protobuf delivers:
+- **40–70% reduction in payload size** (Protobuf binary vs JSON text)
+- **3–5× faster serialization** (Protobuf vs System.Text.Json)
+- **HTTP/2 multiplexing** — multiple concurrent requests over a single TCP connection
+- **Compile-time contract enforcement** — no runtime JSON parsing surprises
+
+## Setting Up gRPC in .NET 8
+
+```protobuf
+// orders.proto
+syntax = 'proto3';
+service OrderService {
+    rpc GetOrder (GetOrderRequest) returns (Order);
+    rpc StreamOrderUpdates (OrderStreamRequest) returns (stream OrderUpdate);
+}
+message GetOrderRequest { string order_id = 1; }
+message Order {
+    string id = 1; string customer_id = 2; double total = 3;
+}
+```
+
+```csharp
+// Server
+public class OrderGrpcService : OrderService.OrderServiceBase
+{
+    public override async Task&lt;Order&gt; GetOrder(
+        GetOrderRequest req, ServerCallContext ctx)
+    {
+        var order = await _db.GetOrderAsync(req.OrderId, ctx.CancellationToken);
+        return new Order { Id = order.Id.ToString(), Total = (double)order.Total };
+    }
+}
+
+// Client registration
+builder.Services.AddGrpcClient&lt;OrderService.OrderServiceClient&gt;(o => {
+    o.Address = new Uri(config['Services:OrderService']);
+});
+```
+
+## Server Streaming for Real-Time Push
+
+```csharp
+// Push updates to connected clients without polling
+public override async Task StreamOrderUpdates(
+    OrderStreamRequest req,
+    IServerStreamWriter&lt;OrderUpdate&gt; stream,
+    ServerCallContext ctx)
+{
+    await foreach (var update in _eventStream.Subscribe(req.CustomerId))
+    {
+        if (ctx.CancellationToken.IsCancellationRequested) break;
+        await stream.WriteAsync(update);
+    }
+}
+```
+
+## When Not to Use gRPC
+
+- **Browser clients**: gRPC-Web proxy required. REST is simpler.
+- **Public APIs**: Protobuf schemas are not self-documenting like OpenAPI. External consumers expect REST/JSON.
+- **Low-frequency calls**: The setup overhead doesn't pay off for calls made once per minute.
+- **Teams without .proto discipline**: Breaking a Protobuf schema without a field number strategy silently corrupts older clients. REST versioning is more forgiving.
+
+The right model: gRPC for internal high-frequency service-to-service. REST for public APIs, browser clients, and low-frequency integrations.
+    ">
+      <span class="ac-category cat-perf">Performance</span>
+      <div class="ac-title">HTTP/2 and gRPC: Why Your Internal Service Communication Is Still Living in 2010</div>
+      <p class="ac-excerpt">JSON/REST for internal services is a measurable performance tax. gRPC with Protobuf delivers 5× serialization speed, 60% smaller payloads, and HTTP/2 multiplexing — with concrete .NET implementation.</p>
+      <div class="ac-meta"><span class="ac-read-time">10 min read</span><div class="ac-tags"><span class="actag">gRPC</span><span class="actag">HTTP/2</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 09 -->
+    <div class="article-card" data-cat="devops backend"
+      data-title="Kubernetes Readiness vs. Liveness Probes: Getting Them Wrong Causes More Downtime Than Skipping Them"
+      data-category="DevOps" data-cat-class="cat-devops"
+      data-read="8 min read"
+      data-tags="Kubernetes,DevOps,Health Checks,ASP.NET Core"
+      data-content="
+## The Wrong Default
+
+Most teams copy a health check configuration from a tutorial and move on. The result: a liveness probe that checks nothing meaningful, a readiness probe missing entirely, and a production outage when Kubernetes keeps routing traffic to an unhealthy pod because the probe couldn't tell the difference.
+
+## Liveness vs. Readiness — They Are Not The Same
+
+**Liveness:** Is this pod alive and should Kubernetes keep it running? A failing liveness probe causes the pod to be **restarted**. Use for: deadlock detection, memory leak detection (OOM approaching), infinite loop states. Do NOT include external dependency checks — if your database is down, you don't want all your pods restarted.
+
+**Readiness:** Is this pod ready to receive traffic? A failing readiness probe removes the pod from the load balancer **without restarting it**. Use for: database connectivity, cache connectivity, external API dependencies. A pod that cannot reach its database should stop receiving requests — it should not be killed.
+
+## ASP.NET Core Implementation
+
+```csharp
+builder.Services.AddHealthChecks()
+    .AddSqlServer(connStr, name: 'database', tags: new[] { 'readiness' })
+    .AddRedis(redisConn, name: 'cache', tags: new[] { 'readiness' })
+    .AddCheck('disk-space', () => {
+        var free = DriveInfo.GetDrives()[0].AvailableFreeSpace;
+        return free > 500_000_000
+            ? HealthCheckResult.Healthy()
+            : HealthCheckResult.Unhealthy('Low disk space');
+    }, tags: new[] { 'liveness' });
+
+// Separate endpoints for readiness and liveness
+app.MapHealthChecks('/health/ready', new HealthCheckOptions {
+    Predicate = check => check.Tags.Contains('readiness')
+});
+app.MapHealthChecks('/health/live', new HealthCheckOptions {
+    Predicate = check => check.Tags.Contains('liveness')
+});
+```
+
+## Kubernetes Configuration
+
+```yaml
+livenessProbe:
+  httpGet: { path: /health/live, port: 8080 }
+  initialDelaySeconds: 30   # Wait for app startup
+  periodSeconds: 15
+  failureThreshold: 3       # 3 failures = restart
+readinessProbe:
+  httpGet: { path: /health/ready, port: 8080 }
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  failureThreshold: 2       # 2 failures = remove from LB
+```
+
+## The Startup Probe
+
+For applications with slow startup (JIT warm-up, cache pre-loading, large EF model compilation):
+
+```yaml
+startupProbe:
+  httpGet: { path: /health/live, port: 8080 }
+  failureThreshold: 30    # 30 × 10s = 5 minutes to start
+  periodSeconds: 10
+# Only starts checking liveness/readiness AFTER startup probe passes
+```
+
+Without a startup probe, a slow-starting pod fails its liveness probe repeatedly during startup and gets killed before it's ready. The pod restart loop is one of the most common Kubernetes failure modes.
+    ">
+      <span class="ac-category cat-devops">DevOps</span>
+      <div class="ac-title">Kubernetes Readiness vs. Liveness Probes: Getting Them Wrong Causes More Downtime</div>
+      <p class="ac-excerpt">The difference between a pod restart and a pod removal from the load balancer — and why merging them into one health check endpoint creates the exact outages health checks are supposed to prevent.</p>
+      <div class="ac-meta"><span class="ac-read-time">8 min read</span><div class="ac-tags"><span class="actag">Kubernetes</span><span class="actag">Health Checks</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+
+    <!-- ARTICLE 10 -->
+    <div class="article-card" data-cat="backend architecture"
+      data-title="CQRS Without Event Sourcing: The Pragmatic Pattern Most Tutorials Skip"
+      data-category="Architecture" data-cat-class="cat-arch"
+      data-read="10 min read" data-tags="CQRS,MediatR,.NET,Architecture"
+      data-content="CQRS is Command Query Responsibility Segregation — separating the write model from the read model. Most tutorials immediately bundle it with Event Sourcing, which triples the complexity and scares teams away from a pattern that is genuinely useful on its own.
+
+## CQRS Without Event Sourcing
+
+You can implement CQRS with: a single relational database, EF Core, and MediatR. The write model handles commands with rich domain logic. The read model uses optimized Dapper queries returning flat DTOs. Same database. Zero Event Sourcing complexity.
+
+## The Write Side
+
+```csharp
+public record CreateOrderCommand(Guid CustomerId, List&lt;OrderLineDto&gt; Lines)
+    : IRequest&lt;Guid&gt;;
+
+public class CreateOrderHandler : IRequestHandler&lt;CreateOrderCommand, Guid&gt;
+{
+    public async Task&lt;Guid&gt; Handle(CreateOrderCommand cmd, CancellationToken ct)
+    {
+        var order = Order.Create(cmd.CustomerId, cmd.Lines);
+        _db.Orders.Add(order);
+        await _db.SaveChangesAsync(ct);
+        return order.Id;
+    }
+}
+```
+
+## The Read Side — Dapper for Speed
+
+```csharp
+public record GetOrderSummaryQuery(Guid OrderId) : IRequest&lt;OrderSummaryDto&gt;;
+
+public class GetOrderSummaryHandler : IRequestHandler&lt;GetOrderSummaryQuery, OrderSummaryDto&gt;
+{
+    public async Task&lt;OrderSummaryDto&gt; Handle(GetOrderSummaryQuery q, CancellationToken ct)
+    {
+        using var conn = await _factory.CreateAsync(ct);
+        return await conn.QueryFirstOrDefaultAsync&lt;OrderSummaryDto&gt;(
+            'SELECT o.id, c.name as customer_name, SUM(l.qty * l.price) as total FROM orders o JOIN customers c ON c.id = o.customer_id JOIN order_lines l ON l.order_id = o.id WHERE o.id = @Id GROUP BY o.id, c.name',
+            new { Id = q.OrderId });
+    }
+}
+```
+
+## Why This Works
+
+The write side gets the benefits of a rich domain model with encapsulation. The read side gets raw SQL performance with no EF overhead. Both use the same database. The separation is at the application layer — not an infrastructure requirement.
+
+When read volume grows, add a read replica and point the read handlers at it. When you need real-time projections, add a Redis layer to the read handlers. The pattern accommodates growth without requiring an upfront Event Sourcing commitment.
+
+## MediatR Pipeline Behaviors
+
+Add cross-cutting concerns as MediatR pipeline behaviors: validation (FluentValidation), logging, performance monitoring. All commands and queries pass through them automatically with zero handler modification.">
+      <span class="ac-category cat-arch">Architecture</span>
+      <div class="ac-title">CQRS Without Event Sourcing: The Pragmatic Pattern Most Tutorials Skip</div>
+      <p class="ac-excerpt">CQRS with MediatR, a single relational database, and Dapper for reads — the practical pattern that gets 80% of the benefit with 20% of the complexity of full Event Sourcing.</p>
+      <div class="ac-meta"><span class="ac-read-time">10 min read</span><div class="ac-tags"><span class="actag">CQRS</span><span class="actag">MediatR</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 11 -->
+    <div class="article-card" data-cat="database backend"
+      data-title="Database Migrations in Production: The Zero-Downtime Playbook"
+      data-category="Database" data-cat-class="cat-db"
+      data-read="11 min read" data-tags="Database,Migrations,PostgreSQL,Zero-Downtime"
+      data-content="## The Friday Deploy Problem
+
+A developer runs 'dotnet ef database update' in production on a Friday. The migration adds a NOT NULL column with no default to a 50-million-row table. PostgreSQL acquires an ACCESS EXCLUSIVE lock. Every read and write to that table blocks. The site is down for 8 minutes. This is not a theoretical scenario.
+
+## The Expand-Contract Pattern
+
+Never perform a destructive schema change in a single step. Break it into safe, incremental steps where each step is independently deployable and rollback-safe.
+
+**Adding a NOT NULL column:**
+1. **Expand:** Add column as nullable. No lock. Instant. Deploy application code that writes the new column with a default value.
+2. **Backfill:** Background job fills existing rows (batches of 10,000, with sleep between batches to avoid lock contention).
+3. **Contract:** Once all rows filled, add NOT NULL constraint. In PostgreSQL 12+, adding a NOT NULL constraint with a default does not rewrite the table.
+4. **Cleanup:** Remove the default from the column definition if it was only needed for backfill.
+
+**Renaming a column:**
+1. Add new column. Deploy app writing to both old and new column.
+2. Backfill new column from old column.
+3. Deploy app reading from new column only.
+4. Drop old column.
+
+Never rename a column in a single migration step — the old column name is in production application code that cannot be redeployed atomically with the migration.
+
+## Lock-Safe Migration Practices
+
+```sql
+-- Adding an index without blocking reads and writes
+CREATE INDEX CONCURRENTLY idx_orders_customer
+ON orders (customer_id);
+-- CONCURRENTLY builds the index without holding an exclusive lock
+-- Takes longer but never blocks production traffic
+
+-- Adding a foreign key without a full table scan lock
+ALTER TABLE order_lines
+ADD CONSTRAINT fk_order FOREIGN KEY (order_id) REFERENCES orders(id)
+NOT VALID; -- Skip validation scan — fast, no lock
+-- Later, validate in a maintenance window:
+ALTER TABLE order_lines VALIDATE CONSTRAINT fk_order;
+```
+
+## CI Pipeline Migration Checks
+
+Add a migration linting step to CI: check for dangerous migration patterns before they reach production. Tools like `squawk` (PostgreSQL) analyze migration SQL and flag: `ALTER TABLE ... ADD COLUMN NOT NULL` without default, missing CONCURRENTLY on index creation, and table rewrites on large tables.
+
+## The Rollback Script Requirement
+
+Every migration that ships to production must have a tested rollback script. No exceptions. The rollback script must be tested in a staging environment that mirrors production data volume. A migration you cannot roll back is a one-way door. Those require extra scrutiny.">
+      <span class="ac-category cat-db">Database</span>
+      <div class="ac-title">Database Migrations in Production: The Zero-Downtime Playbook</div>
+      <p class="ac-excerpt">Expand-Contract pattern, CONCURRENTLY index creation, NOT VALID foreign keys, and the migration linting CI step that prevents Friday outages before they happen.</p>
+      <div class="ac-meta"><span class="ac-read-time">11 min read</span><div class="ac-tags"><span class="actag">Migrations</span><span class="actag">Zero-Downtime</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 12 -->
+    <div class="article-card" data-cat="security backend"
+      data-title="OWASP Top 10 for Backend Engineers: What the Checklist Doesn't Tell You"
+      data-category="Security" data-cat-class="cat-security"
+      data-read="14 min read" data-tags="OWASP,Security,API,Backend"
+      data-content="## Beyond the Checklist
+
+The OWASP Top 10 is a starting point, not a finishing line. Most backend engineers know the names — SQL injection, broken auth, SSRF — but knowing the name and understanding the attack vector well enough to prevent it in your specific stack are different things.
+
+## Injection — It Is Not Just SQL
+
+SQL injection is well understood. What most miss: **command injection**, **LDAP injection**, and **NoSQL injection** follow the same pattern. MongoDB query operators in JSON can be injected if input is not validated. A request body of `{ 'username': { '$gt': '' }, 'password': { '$gt': '' } }` bypasses authentication on naive MongoDB queries. Always use parameterized queries and schema validation regardless of the persistence layer.
+
+## Broken Object Level Authorization (BOLA)
+
+This is consistently the highest-impact API vulnerability. The pattern:
+
+```csharp
+// BROKEN — no ownership check
+app.MapGet('/orders/{id}', async (Guid id, AppDbContext db) => {
+    return await db.Orders.FindAsync(id); // Returns ANY order to ANY user
+});
+
+// CORRECT — enforce ownership at query level
+app.MapGet('/orders/{id}', async (Guid id, AppDbContext db, ICurrentUser user) => {
+    var order = await db.Orders
+        .Where(o => o.Id == id && o.CustomerId == user.Id) // Ownership enforced
+        .FirstOrDefaultAsync();
+    return order is null ? Results.NotFound() : Results.Ok(order);
+});
+```
+
+Return 404, not 403. 403 reveals the resource exists. 404 provides no information to an attacker enumerating IDs.
+
+## Server-Side Request Forgery (SSRF)
+
+Any endpoint that fetches a URL provided by the user is an SSRF candidate. An attacker passes `http://169.254.169.254/latest/meta-data/` (AWS EC2 metadata endpoint) and reads your instance credentials. Mitigate: validate URL against an allowlist of permitted hosts, block private IP ranges (10.x, 172.16.x, 192.168.x, 169.254.x) at the HTTP client level.
+
+## Mass Assignment
+
+```csharp
+// DANGEROUS — binding request body directly to entity
+app.MapPut('/users/{id}', async ([FromBody] User user, AppDbContext db) => {
+    // Request body: { 'name': 'Alice', 'isAdmin': true }
+    // IsAdmin just got set to true by a regular user
+    db.Update(user);
+    await db.SaveChangesAsync();
+});
+
+// CORRECT — explicit binding, only permitted fields
+app.MapPut('/users/{id}', async ([FromBody] UpdateUserDto dto, ...) => {
+    user.Name  = dto.Name;   // Only fields explicitly allowed
+    user.Email = dto.Email;
+    // IsAdmin is never settable through this endpoint
+});
+```
+
+## Rate Limiting Every Auth Endpoint
+
+Password reset, login, OTP verification — every auth endpoint must have per-IP and per-account rate limiting. Without it, brute force attacks against known usernames are trivially automated. ASP.NET Core 7+ ships with built-in rate limiting middleware. There is no acceptable reason to not use it.">
+      <span class="ac-category cat-security">Security</span>
+      <div class="ac-title">OWASP Top 10 for Backend Engineers: What the Checklist Doesn't Tell You</div>
+      <p class="ac-excerpt">BOLA, SSRF, mass assignment, and NoSQL injection — the OWASP vulnerabilities that bite backend engineers who know the name but not the attack vector in their specific stack.</p>
+      <div class="ac-meta"><span class="ac-read-time">14 min read</span><div class="ac-tags"><span class="actag">OWASP</span><span class="actag">Security</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 13 -->
+    <div class="article-card" data-cat="performance dotnet"
+      data-title="Span&lt;T&gt; and Memory&lt;T&gt;: Zero-Allocation Parsing in .NET Hot Paths"
+      data-category=".NET" data-cat-class="cat-dotnet"
+      data-read="12 min read" data-tags=".NET,Performance,Memory,Span"
+      data-content="## The Allocation Tax
+
+String manipulation in .NET allocates. Every `Substring`, every `Split`, every `string +` in a tight loop creates objects on the managed heap. At 100,000 operations per second, even small per-operation allocations become measurable GC pressure — Gen0 collections, pauses, and P99 latency spikes under load.
+
+## Span — Slice Without Allocating
+
+```csharp
+// Traditional parsing — allocates 3 strings
+var parts = line.Split(',');
+var name = parts[0];
+var age  = parts[1];
+
+// Span-based parsing — zero heap allocations
+ReadOnlySpan&lt;char&gt; span = line.AsSpan();
+int comma = span.IndexOf(',');
+
+ReadOnlySpan&lt;char&gt; nameSpan = span[..comma];
+ReadOnlySpan&lt;char&gt; ageSpan  = span[(comma + 1)..];
+
+// Parse directly from span — no string conversion needed
+int age = int.Parse(ageSpan);
+```
+
+The `Span&lt;char&gt;` is a pointer + length into the original string's memory. No new allocation. The string is not copied.
+
+## Parsing a CSV Line — Before and After
+
+```csharp
+// BEFORE: allocates List + N strings per line
+string[] fields = csvLine.Split(',');
+
+// AFTER: zero allocation CSV field enumeration
+public static IEnumerable&lt;ReadOnlyMemory&lt;char&gt;&gt; SplitCsv(ReadOnlyMemory&lt;char&gt; line)
+{
+    int start = 0;
+    for (int i = 0; i &lt; line.Length; i++)
+    {
+        if (line.Span[i] == ',')
+        {
+            yield return line[start..i];
+            start = i + 1;
+        }
+    }
+    yield return line[start..]; // last field
+}
+```
+
+## ArrayPool — Reuse Buffers Instead of Allocating
+
+```csharp
+// Renting a buffer — no allocation if size fits a pooled array
+byte[] buffer = ArrayPool&lt;byte&gt;.Shared.Rent(4096);
+try
+{
+    int bytesRead = await stream.ReadAsync(buffer.AsMemory(), ct);
+    ProcessData(buffer.AsSpan(0, bytesRead));
+}
+finally
+{
+    ArrayPool&lt;byte&gt;.Shared.Return(buffer); // return to pool
+}
+```
+
+## The Span Constraint: No Async
+
+Span&lt;T&gt; is a ref struct — it cannot be stored on the heap and cannot cross await boundaries. For async scenarios, use `Memory&lt;T&gt;` which can be stored and passed across async calls:
+
+```csharp
+// Memory&lt;T&gt; can cross await boundaries
+async Task ProcessAsync(Memory&lt;byte&gt; buffer, CancellationToken ct)
+{
+    await SomeAsyncOperation(ct);       // await is safe here
+    ProcessSpan(buffer.Span);           // convert to Span when needed
+}
+```
+
+## BenchmarkDotNet: Measure the Actual Gain
+
+Before optimizing with Span, benchmark. The gain is real for tight loops over large data. For a method called once per HTTP request with a 50-byte input, the allocation saved is microseconds — not worth the added code complexity. Span optimization is justified by profiling data, not by aesthetic preference.">
+      <span class="ac-category cat-dotnet">.NET</span>
+      <div class="ac-title">Span&lt;T&gt; and Memory&lt;T&gt;: Zero-Allocation Parsing in .NET Hot Paths</div>
+      <p class="ac-excerpt">How Span&lt;T&gt; slices existing memory without copying, ArrayPool eliminates buffer allocations, and when the optimization is worth the added complexity — with benchmarks.</p>
+      <div class="ac-meta"><span class="ac-read-time">12 min read</span><div class="ac-tags"><span class="actag">Span</span><span class="actag">Memory</span><span class="actag">Allocation</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 14 -->
+    <div class="article-card" data-cat="devops backend"
+      data-title="OpenTelemetry in .NET: Distributed Tracing That Actually Tells You What's Wrong"
+      data-category="DevOps" data-cat-class="cat-devops"
+      data-read="11 min read" data-tags="OpenTelemetry,.NET,Observability,Tracing"
+      data-content="## Logs Are Not Enough
+
+Structured logs tell you what happened on one service. Distributed traces tell you what happened across all services for a single user request — which service added 800ms, which database query fired 47 times, which HTTP call timed out and triggered a cascade. Without distributed tracing, a microservices incident investigation is archaeology.
+
+## OpenTelemetry Setup in .NET 8
+
+```csharp
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()    // HTTP requests
+        .AddHttpClientInstrumentation()    // Outbound HTTP
+        .AddEntityFrameworkCoreInstrumentation() // DB queries
+        .AddSource('MyApp.*')             // Custom spans
+        .AddOtlpExporter(o => {
+            o.Endpoint = new Uri(config['Otel:Endpoint']);
+        }))
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddRuntimeInstrumentation()       // GC, thread pool
+        .AddPrometheusExporter());
+```
+
+## Custom Spans — Instrument Your Business Logic
+
+```csharp
+private static readonly ActivitySource _source = new('MyApp.OrderService');
+
+public async Task&lt;Order&gt; ProcessOrderAsync(CreateOrderCommand cmd)
+{
+    using var activity = _source.StartActivity('ProcessOrder');
+    activity?.SetTag('order.customer_id', cmd.CustomerId.ToString());
+    activity?.SetTag('order.line_count', cmd.Lines.Count);
+
+    var order = await _db.CreateOrderAsync(cmd);
+
+    activity?.SetTag('order.id', order.Id.ToString());
+    activity?.SetStatus(ActivityStatusCode.Ok);
+    return order;
+}
+```
+
+Every `activity?.SetTag` becomes a searchable attribute in Jaeger/Grafana Tempo. Find all slow requests for a specific customer ID by searching the tag.
+
+## Correlation Across Services
+
+W3C TraceContext headers propagate automatically via HttpClient instrumentation. Service A starts a trace with a TraceId. Every downstream service call carries the same TraceId. In Jaeger, you search by TraceId and see the complete call tree: time spent in each service, each database query, each external API call.
+
+## Sampling Strategy
+
+Tracing every request at high volume is expensive. Use tail-based sampling:
+- Always trace requests that return 5xx errors
+- Always trace requests exceeding 500ms
+- Sample 1% of successful fast requests
+
+This captures 100% of the requests you need to investigate while keeping storage and cost manageable.
+
+## The Correlation ID Bridge
+
+For systems using Serilog, inject the TraceId into every log entry:
+
+```csharp
+Log.ForContext('TraceId', Activity.Current?.TraceId.ToString())
+   .Information('Order {OrderId} created', order.Id);
+```
+
+Now a log entry and a distributed trace share the same identifier. Navigate from a log alert to the full trace in one click.">
+      <span class="ac-category cat-devops">DevOps</span>
+      <div class="ac-title">OpenTelemetry in .NET: Distributed Tracing That Actually Tells You What's Wrong</div>
+      <p class="ac-excerpt">Setup, custom spans, W3C TraceContext propagation, tail-based sampling, and the Serilog bridge that connects your logs and traces with a shared correlation ID.</p>
+      <div class="ac-meta"><span class="ac-read-time">11 min read</span><div class="ac-tags"><span class="actag">OpenTelemetry</span><span class="actag">Tracing</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 15 -->
+    <div class="article-card" data-cat="career backend"
+      data-title="The Senior Engineer Plateau: Why Experience Stops Compounding After Year 5"
+      data-category="Career" data-cat-class="cat-career"
+      data-read="9 min read" data-tags="Career,Seniority,Growth,Engineering"
+      data-content="## The Comfort Trap
+
+Most engineers grow rapidly in years 1–4. They learn frameworks, patterns, and tooling at a rate that produces visible, measurable improvement. Around year 4–5, growth plateaus. Not because learning stops — because the learning becomes incremental refinements within a known domain, while the skills that separate senior from staff remain untouched.
+
+## What Actually Differentiates Staff-Level Engineers
+
+- **Navigating ambiguity:** A staff engineer can take a business problem with no defined solution and produce a concrete technical proposal with trade-offs, risks, and a decision recommendation. Most seniors need the problem defined before they can design a solution.
+- **System-level reasoning:** Staff engineers think in failure modes, not features. Before writing a line of code they ask: what happens when this is called 10,000 times per second? What happens when the downstream service is unavailable? What happens when two instances of this run simultaneously?
+- **Organizational leverage:** A staff engineer's most valuable output is often not code — it is the architectural decision that avoids three months of wrong-direction work across two teams. That value is invisible in velocity metrics.
+
+## The Skills That Actually Compound After Year 5
+
+- **Domain depth:** Deep knowledge of your specific domain (payments, logistics, identity) compounds because it is specific enough to create genuine insight. Generic 'senior .NET engineer' skills commoditize.
+- **System design judgment:** The ability to evaluate trade-offs gets sharper with each system you've seen fail in production for a specific reason. You cannot simulate this. You have to experience the distributed transaction you didn't need, the microservice boundary you got wrong, the caching strategy that caused a thundering herd.
+- **Communication precision:** The ability to explain a complex system problem to a non-technical stakeholder in two sentences, or explain a subtle performance issue to a junior engineer in a way that builds their mental model rather than just fixing their bug.
+
+## Breaking the Plateau
+
+Stop optimizing within your existing skills. The plateau appears when you stop encountering genuinely unfamiliar technical problems. Deliberately seek them:
+- Volunteer for the system nobody else wants to touch (legacy, high-stakes, complex domain)
+- Take on-call for a service you didn't build
+- Present an architectural proposal to people who will challenge it
+- Mentor a junior engineer on a topic you learned recently — the gaps in your explanation reveal the gaps in your understanding
+
+The compounding resumes when discomfort resumes.">
+      <span class="ac-category cat-career">Career</span>
+      <div class="ac-title">The Senior Engineer Plateau: Why Experience Stops Compounding After Year 5</div>
+      <p class="ac-excerpt">The skills that differentiate senior from staff, why generic experience commoditizes, and the deliberate discomfort strategies that restart compounding growth after it stalls.</p>
+      <div class="ac-meta"><span class="ac-read-time">9 min read</span><div class="ac-tags"><span class="actag">Career</span><span class="actag">Seniority</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 16 -->
+    <div class="article-card" data-cat="backend architecture"
+      data-title="Rate Limiting in ASP.NET Core: From Built-In Middleware to Redis Sliding Windows"
+      data-category="Backend" data-cat-class="cat-backend"
+      data-read="10 min read" data-tags="Rate Limiting,ASP.NET Core,.NET,Redis"
+      data-content="## Why Rate Limiting Is Non-Negotiable
+
+Any API endpoint without rate limiting is an invitation. Not a theoretical invitation — a practical one. Auth endpoints without rate limiting are brute-forced. File upload endpoints without rate limiting are used to exhaust disk. Notification endpoints without rate limiting generate thousands of emails to a single user. Rate limiting is not optional infrastructure. It is baseline correctness.
+
+## ASP.NET Core 7+ Built-In Rate Limiting
+
+```csharp
+builder.Services.AddRateLimiter(options => {
+    // Fixed window — 100 requests per minute per IP
+    options.AddFixedWindowLimiter('fixed', config => {
+        config.Window          = TimeSpan.FromMinutes(1);
+        config.PermitLimit     = 100;
+        config.QueueLimit      = 0;   // reject immediately, don't queue
+        config.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+    });
+
+    // Sliding window — smoother distribution
+    options.AddSlidingWindowLimiter('sliding', config => {
+        config.Window          = TimeSpan.FromMinutes(1);
+        config.SegmentsPerWindow = 6;  // 10s segments
+        config.PermitLimit     = 100;
+    });
+
+    // Token bucket — allows bursts
+    options.AddTokenBucketLimiter('burst', config => {
+        config.TokenLimit         = 200;
+        config.ReplenishmentPeriod= TimeSpan.FromSeconds(10);
+        config.TokensPerPeriod    = 20;
+        config.AutoReplenishment  = true;
+    });
+
+    options.RejectionStatusCode = 429;
+});
+
+app.UseRateLimiter();
+app.MapPost('/auth/login', Handler).RequireRateLimiting('fixed');
+```
+
+## Distributed Rate Limiting with Redis
+
+The built-in middleware is per-pod. In a 10-pod deployment, each pod has its own counter — a client sending 10 requests per second can hit 100 requests per second total. For distributed rate limiting across all pods:
+
+```csharp
+// Redis Lua script — atomic sliding window counter
+private const string SlidingWindowLua = @'
+local key    = KEYS[1]
+local now    = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+local limit  = tonumber(ARGV[3])
+redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
+local count = redis.call('ZCARD', key)
+if count &lt; limit then
+    redis.call('ZADD', key, now, now)
+    redis.call('EXPIRE', key, math.ceil(window / 1000))
+    return 1
+end
+return 0';
+
+public async Task&lt;bool&gt; IsAllowedAsync(string clientId, int limit, TimeSpan window)
+{
+    var now    = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    var result = await _redis.ScriptEvaluateAsync(SlidingWindowLua,
+        new RedisKey[]   { $'ratelimit:{clientId}' },
+        new RedisValue[] { now, (long)window.TotalMilliseconds, limit });
+    return (int)result == 1;
+}
+```
+
+## Rate Limit Headers — Tell Clients What They Have Left
+
+```csharp
+options.OnRejected = async (ctx, ct) => {
+    ctx.HttpContext.Response.Headers['Retry-After'] = '60';
+    ctx.HttpContext.Response.Headers['X-RateLimit-Limit'] = '100';
+    await ctx.HttpContext.Response.WriteAsync('Too many requests.', ct);
+};
+```
+
+Clients that receive 429 with a Retry-After header can back off intelligently. Without the header, well-behaved clients retry immediately and make the situation worse.">
+      <span class="ac-category cat-backend">Backend</span>
+      <div class="ac-title">Rate Limiting in ASP.NET Core: From Built-In Middleware to Redis Sliding Windows</div>
+      <p class="ac-excerpt">Fixed window, sliding window, token bucket with ASP.NET Core 7 middleware — and the Redis Lua script that makes rate limiting work across a horizontally scaled fleet.</p>
+      <div class="ac-meta"><span class="ac-read-time">10 min read</span><div class="ac-tags"><span class="actag">Rate Limiting</span><span class="actag">Redis</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 17 -->
+    <div class="article-card" data-cat="database backend"
+      data-title="Connection Pooling Deep Dive: Why Your Database Can't Handle 'Just One More Service'"
+      data-category="Database" data-cat-class="cat-db"
+      data-read="9 min read" data-tags="Connection Pooling,PostgreSQL,Performance,Backend"
+      data-content="## The Connection Math Nobody Does
+
+PostgreSQL default `max_connections` is 100. Each connection consumes ~5MB of shared_buffers and a backend process. You have 5 microservices. Each runs with 3 pods. Each pod has a default Npgsql pool of max 20 connections. That is 5 × 3 × 20 = 300 potential connections against a database configured for 100. Connections beyond the limit queue and time out. Your database is not slow — it is exhausted.
+
+## PgBouncer — The Connection Multiplexer
+
+PgBouncer sits between your application and PostgreSQL. Applications connect to PgBouncer (thousands of connections supported). PgBouncer maintains a small pool of real PostgreSQL connections (e.g., 50). In transaction pooling mode, a PostgreSQL connection is assigned to a client only for the duration of a transaction, then returned to the pool.
+
+Result: 300 application connections multiplexed through 50 PostgreSQL connections. Database is never overwhelmed.
+
+## Npgsql Configuration
+
+```csharp
+var connStr = new NpgsqlConnectionStringBuilder {
+    Host            = 'pgbouncer-host',   // Point to PgBouncer, not PostgreSQL
+    Port            = 6432,
+    Database        = 'mydb',
+    Username        = 'app',
+    Password        = 'secret',
+    MaxPoolSize     = 20,  // per pod — goes to PgBouncer
+    MinPoolSize     = 2,
+    ConnectionIdleLifetime = 300,  // recycle idle connections
+    Pooling         = true
+};
+```
+
+## Connection Pool Monitoring
+
+```sql
+-- How many connections is PostgreSQL currently serving?
+SELECT count(*), state, wait_event_type, wait_event
+FROM pg_stat_activity
+GROUP BY state, wait_event_type, wait_event;
+
+-- Connections waiting for a lock
+SELECT * FROM pg_stat_activity WHERE wait_event_type = 'Lock';
+```
+
+If `count` is near `max_connections` and requests are queueing, you need PgBouncer or reduced pool sizes per pod.
+
+## The Serverless/FaaS Connection Problem
+
+AWS Lambda and Azure Functions can spawn hundreds of instances simultaneously. Each instance creates a connection pool. 200 Lambda instances × 5 connections each = 1,000 connections. For serverless workloads, connection pooling must be handled externally (PgBouncer, RDS Proxy) — you cannot rely on in-process pooling.
+
+## Npgsql Multiplexing (Experimental)
+
+Npgsql 6+ supports connection multiplexing — multiple concurrent queries share a single physical connection via protocol-level pipelining. Useful for read-heavy workloads. Not suitable for long-running transactions or workloads requiring transaction isolation.">
+      <span class="ac-category cat-db">Database</span>
+      <div class="ac-title">Connection Pooling Deep Dive: Why Your Database Can't Handle 'Just One More Service'</div>
+      <p class="ac-excerpt">The connection math that explains why adding one service takes down PostgreSQL, how PgBouncer multiplexes thousands of app connections through dozens of real DB connections, and how to monitor pool exhaustion.</p>
+      <div class="ac-meta"><span class="ac-read-time">9 min read</span><div class="ac-tags"><span class="actag">Connection Pooling</span><span class="actag">PgBouncer</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+    <!-- ARTICLE 18 -->
+    <div class="article-card" data-cat="backend performance"
+      data-title="Background Jobs in .NET: Hangfire vs. Worker Services vs. Channel-Based Queues"
+      data-category="Backend" data-cat-class="cat-backend"
+      data-read="10 min read" data-tags="Hangfire,.NET,Background Jobs,Channels"
+      data-content="## Three Different Problems
+
+Background job execution in .NET is not one problem — it is three distinct problems with different optimal solutions: fire-and-forget within a single request lifetime, recurring scheduled jobs, and high-throughput in-process work queues.
+
+## Solution 1: System.Threading.Channels — In-Process Queue
+
+For work that must be fast to enqueue but can be processed asynchronously within the same process:
+
+```csharp
+// Register a bounded channel — backpressure at 10,000 items
+services.AddSingleton(_ => Channel.CreateBounded&lt;EmailJob&gt;(
+    new BoundedChannelOptions(10_000) {
+        FullMode = BoundedChannelFullMode.Wait // backpressure, not drop
+    }));
+
+// Producer — called from API handler (fast, non-blocking)
+await _channel.Writer.WriteAsync(new EmailJob(userId, template), ct);
+
+// Consumer — hosted service draining the channel
+public class EmailProcessor : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        await foreach (var job in _channel.Reader.ReadAllAsync(ct))
+            await _emailService.SendAsync(job, ct);
+    }
+}
+```
+
+**Use when:** Work is self-contained within the process lifetime, volume is predictable, and losing jobs on pod restart is acceptable (or handled by a separate durable queue).
+
+## Solution 2: Hangfire — Durable Scheduled Jobs
+
+For jobs that must survive process restarts, must run on a schedule, and whose execution must be tracked:
+
+```csharp
+// Persistent job — survives pod restart, tracked in dashboard
+BackgroundJob.Enqueue(() => _processor.GenerateMonthlyReport(tenantId));
+
+// Recurring job — every day at 2 AM
+RecurringJob.AddOrUpdate('monthly-billing',
+    () => _billing.ProcessMonthlyBillingAsync(), '0 2 * * *');
+```
+
+Hangfire stores jobs in PostgreSQL/Redis, provides a dashboard, supports retry with exponential backoff, and handles distributed execution across multiple workers. For scheduled, durable, auditable jobs — Hangfire is the standard .NET answer.
+
+## Solution 3: .NET Worker Service + Kafka — High-Throughput Distributed Queue
+
+When work volume exceeds single-process capacity or work must be distributed across multiple pods:
+
+```csharp
+// Worker Service consuming from Kafka
+public class OrderEventWorker : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        _consumer.Subscribe('order.events');
+        while (!ct.IsCancellationRequested)
+        {
+            var result = _consumer.Consume(ct);
+            await _handler.HandleAsync(result.Message.Value, ct);
+            _consumer.Commit(result); // explicit commit after processing
+        }
+    }
+}
+```
+
+## The Decision Matrix
+
+- **Single pod, low volume, ephemeral OK:** Channels
+- **Durable, scheduled, visibility needed:** Hangfire
+- **Multi-pod, high throughput, ordering matters:** Kafka Worker Service
+- **Multi-pod, low throughput, simple routing:** RabbitMQ / MassTransit
+
+Never use `Task.Run` for background jobs. It fires into the thread pool with no error handling, no retry, no visibility, and no durability guarantee.">
+      <span class="ac-category cat-backend">Backend</span>
+      <div class="ac-title">Background Jobs in .NET: Hangfire vs. Worker Services vs. Channel-Based Queues</div>
+      <p class="ac-excerpt">Three background job patterns for three distinct problems — in-process channels for fire-and-forget, Hangfire for durable scheduled work, and Kafka Workers for distributed high-throughput pipelines.</p>
+      <div class="ac-meta"><span class="ac-read-time">10 min read</span><div class="ac-tags"><span class="actag">Hangfire</span><span class="actag">Channels</span><span class="actag">Workers</span></div></div>
+      <div class="ac-read-btn">Read Article →</div>
+    </div>
+
+  </div><!-- end mainGrid -->
+</div><!-- end page -->
+
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="article-reading" id="articleReading"></div>
+  </div>
+</div>
+
+<script>
+// Minimal markdown renderer
+function renderMd(t) {
+  return t.trim()
+    .replace(/```(\w*)\n([\s\S]*?)```/g, (_, l, c) =>
+      `<pre><code>${c.replace(/</g,'&lt;').replace(/>/g,'&gt;').trimEnd()}</code></pre>`)
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/^[-*] (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, s => `<ul>${s}</ul>`)
+    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+    .split(/\n{2,}/)
+    .map(b => {
+      b = b.trim();
+      if (!b) return '';
+      if (/^<(h[23]|pre|ul|blockquote)/.test(b)) return b;
+      return `<p>${b.replace(/\n/g, ' ')}</p>`;
+    }).join('\n');
+}
+
+function openArticle(card) {
+  const cat      = card.dataset.catClass || 'cat-backend';
+  const catLabel = card.dataset.category || '';
+  const title    = card.dataset.title || '';
+  const readTime = card.dataset.read || '';
+  const tags     = (card.dataset.tags || '').split(',').filter(Boolean);
+  const content  = card.dataset.content || '';
+
+  const ar = document.getElementById('articleReading');
+  ar.innerHTML = `
+    <div class="ar-cat ${cat}">${catLabel}</div>
+    <div class="ar-title">${title}</div>
+    <div class="ar-meta">
+      <span>${readTime}</span>
+    </div>
+    <div class="ar-divider"></div>
+    <div class="ar-body">${renderMd(content)}</div>
+    <div class="ar-tags">${tags.map(t => `<span class="ar-tag">${t}</span>`).join('')}</div>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('modalBox').scrollTop = 0;
+}
+
+// Attach click to all article cards
+document.querySelectorAll('.article-card').forEach(card => {
+  card.addEventListener('click', () => openArticle(card));
+});
+
+function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalBackdrop')) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Filter
+document.querySelectorAll('.fbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.article-card').forEach(card => {
+      const cats = card.dataset.cat || '';
+      card.style.display = (f === 'all' || cats.includes(f)) ? '' : 'none';
+    });
+  });
+});
+</script>
+</body>
+</html>

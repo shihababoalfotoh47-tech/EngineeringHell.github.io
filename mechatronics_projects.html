@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mechatronics & Robotics — Project Portfolio</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #070b0f;
+      --surface: #0d1117;
+      --surface2: #161b22;
+      --border: #21262d;
+      --accent: #f97316;
+      --accent2: #fb923c;
+      --blue: #38bdf8;
+      --green: #4ade80;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --danger: #f85149;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 60px 20px;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(249,115,22,0.12) 0%, transparent 70%),
+                  linear-gradient(180deg, #0d1117 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px; opacity: 0.25;
+    }
+    .hero-badge { font-size: 0.7rem; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; position: relative; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 900; line-height: 1.1; margin-bottom: 20px; position: relative; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero p { color: var(--muted); max-width: 580px; line-height: 1.75; font-size: 1rem; margin-bottom: 40px; position: relative; }
+    .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; position: relative; margin-bottom: 50px; }
+    .hero-chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 6px 16px; font-size: 0.78rem; color: var(--muted); }
+    .hero-chip.hot { border-color: var(--accent); color: var(--accent); }
+    .hero-stats { display: flex; gap: 48px; flex-wrap: wrap; justify-content: center; position: relative; }
+    .hero-stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .hero-stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .scroll-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); font-size: 0.72rem; color: var(--muted); letter-spacing: 2px; animation: bob 2s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+    /* ── FILTERS ── */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 36px 20px 10px; max-width: 1200px; margin: 0 auto; }
+    .filter-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 7px 18px; font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+    .filter-btn:hover, .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ── GRID ── */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px; padding: 30px 24px 80px; max-width: 1400px; margin: 0 auto; }
+
+    /* ── PROJECT CARD ── */
+    .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
+    .project-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 20px 60px rgba(249,115,22,0.12); }
+
+    /* card image */
+    .card-img { position: relative; height: 200px; overflow: hidden; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; filter: brightness(0.75); }
+    .project-card:hover .card-img img { transform: scale(1.05); filter: brightness(0.9); }
+    .card-img-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--surface) 100%); }
+    .card-difficulty { position: absolute; top: 12px; right: 12px; font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; }
+    .diff-intermediate { background: rgba(251,191,36,0.2); color: #fbbf24; border: 1px solid rgba(251,191,36,0.4); }
+    .diff-advanced { background: rgba(248,81,73,0.2); color: var(--danger); border: 1px solid rgba(248,81,73,0.4); }
+    .diff-pro { background: rgba(249,115,22,0.2); color: var(--accent); border: 1px solid rgba(249,115,22,0.5); }
+    .card-category-badge { position: absolute; top: 12px; left: 12px; font-size: 0.63rem; background: rgba(7,11,15,0.85); border: 1px solid var(--border); color: var(--blue); padding: 3px 9px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* card body */
+    .card-body { padding: 20px 22px 22px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .card-id { font-size: 0.67rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .card-desc { font-size: 0.855rem; color: var(--muted); line-height: 1.65; flex: 1; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ctag { font-size: 0.67rem; padding: 3px 9px; border-radius: 20px; background: var(--surface2); color: #94a3b8; border: 1px solid var(--border); }
+    .ctag-hot { background: rgba(249,115,22,0.1); color: var(--accent); border-color: rgba(249,115,22,0.4); }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+    .card-duration { font-size: 0.72rem; color: var(--muted); }
+    .card-open { font-size: 0.75rem; color: var(--accent); font-weight: 600; letter-spacing: 0.5px; }
+
+    /* ── MODAL ── */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 2000; overflow-y: auto; padding: 30px 16px; }
+    .modal-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; max-width: 900px; width: 100%; overflow: hidden; position: relative; }
+    .modal-hero-img { width: 100%; height: 260px; object-fit: cover; filter: brightness(0.6); display: block; }
+    .modal-hero-overlay { position: absolute; top: 0; left: 0; right: 0; height: 260px; background: linear-gradient(to bottom, transparent 30%, var(--surface) 100%); }
+    .modal-close { position: absolute; top: 14px; right: 18px; background: rgba(7,11,15,0.8); border: 1px solid var(--border); color: var(--muted); width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.2s; z-index: 10; }
+    .modal-close:hover { color: var(--accent); border-color: var(--accent); }
+    .modal-content { padding: 32px 36px 40px; }
+    .modal-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .modal-id { font-size: 0.68rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+    .modal-diff { font-size: 0.65rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px; border-radius: 4px; }
+    .modal-title { font-size: 1.7rem; font-weight: 900; color: var(--text); line-height: 1.25; margin-bottom: 10px; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
+    .modal-body { color: #8b949e; line-height: 1.8; font-size: 0.92rem; }
+    .modal-body h2 { color: var(--accent); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; margin: 32px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .modal-body h3 { color: var(--blue); font-size: 0.95rem; font-weight: 700; margin: 20px 0 8px; }
+    .modal-body p { margin-bottom: 14px; }
+    .modal-body ul, .modal-body ol { padding-left: 22px; margin-bottom: 14px; }
+    .modal-body li { margin-bottom: 7px; }
+    .modal-body strong { color: var(--text); }
+    .modal-body pre { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 18px; overflow-x: auto; margin: 14px 0; }
+    .modal-body code { font-family: 'Cascadia Code','Fira Code',monospace; font-size: 0.82rem; color: #79c0ff; }
+    .modal-body pre code { color: #79c0ff; }
+    .modal-body :not(pre)>code { background: var(--surface2); color: var(--blue); padding: 2px 6px; border-radius: 4px; font-size: 0.84rem; }
+    .specs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+    .spec-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .spec-box-val { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .spec-box-key { font-size: 0.68rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+    .warn-box { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.3); border-radius: 8px; padding: 14px 18px; margin: 16px 0; font-size: 0.86rem; color: #fbbf24; }
+    .warn-box strong { color: #fde68a; }
+    .req-list { list-style: none; padding: 0; }
+    .req-list li { padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; display: flex; gap: 10px; }
+    .req-list li:last-child { border-bottom: none; }
+    .req-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+
+    @media (max-width: 600px) {
+      .modal-content { padding: 20px 18px 28px; }
+      .modal-title { font-size: 1.3rem; }
+      .modal-hero-img { height: 180px; }
+      .modal-hero-overlay { height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-badge">⚙️ Engineering Portfolio</div>
+  <h1>Mechatronics, <em>Robotics</em><br>& IoT Projects</h1>
+  <p>Intermediate-to-advanced project briefs for production engineers, final-year students, and embedded systems enthusiasts. Real constraints. Real components. Real challenges.</p>
+  <div class="hero-chips">
+    <span class="hero-chip hot">STM32 / ESP32</span>
+    <span class="hero-chip hot">ROS 2</span>
+    <span class="hero-chip">PID / Control Theory</span>
+    <span class="hero-chip">RTOS / FreeRTOS</span>
+    <span class="hero-chip">CAN Bus / UART / SPI</span>
+    <span class="hero-chip hot">Computer Vision</span>
+    <span class="hero-chip">PCB Design</span>
+    <span class="hero-chip">MQTT / IoT</span>
+    <span class="hero-chip">Kinematics</span>
+    <span class="hero-chip hot">Edge AI / TFLite</span>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">13</div><div class="hero-stat-label">Projects</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">3</div><div class="hero-stat-label">Domains</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">∞</div><div class="hero-stat-label">Coffee Required</div></div>
+  </div>
+  <div class="scroll-hint">▼ scroll to explore</div>
+</section>
+
+<!-- ── FILTERS ── -->
+<div class="filters">
+  <button class="filter-btn active" data-filter="all">All Projects</button>
+  <button class="filter-btn" data-filter="robotics">Robotics</button>
+  <button class="filter-btn" data-filter="iot">IoT</button>
+  <button class="filter-btn" data-filter="control">Control Systems</button>
+  <button class="filter-btn" data-filter="vision">Computer Vision</button>
+  <button class="filter-btn" data-filter="embedded">Embedded</button>
+</div>
+
+<!-- ── GRID ── -->
+<div class="projects-grid" id="projectsGrid">
+
+  <!-- PROJECT 01 -->
+  <div class="project-card" data-category="robotics control"
+    data-id="PRJ-001" data-difficulty="Advanced" data-diff-class="diff-advanced"
+    data-duration="10–14 weeks" data-category-label="Robotics"
+    data-img="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80"
+    data-title="Self-Balancing Two-Wheeled Robot with Adaptive PID"
+    data-tags="STM32,MPU-6050,PID,FreeRTOS,DC Motors,Encoder"
+    data-content="## Project Overview
+
+Design and build a self-balancing inverted pendulum robot using a cascaded PID control architecture. The robot must maintain upright balance, respond to disturbances, and accept remote velocity commands over Bluetooth without losing stability.
+
+## Engineering Challenge
+
+The inverted pendulum is an inherently unstable system. A small perturbation causes exponential divergence. The control loop must run at a minimum of 500Hz to maintain stability. Sensor fusion between accelerometer and gyroscope data must compensate for gyro drift and accelerometer vibration noise simultaneously.
+
+## Hardware Requirements
+
+- **MCU:** STM32F4 (168MHz ARM Cortex-M4)
+- **IMU:** MPU-6050 (I2C at 400kHz fast mode)
+- **Motors:** 2× 12V DC geared motors with 200 CPR encoders
+- **Driver:** L298N or TB6612FNG dual H-bridge
+- **Power:** 3-cell LiPo 11.1V with 5V/3.3V regulation
+- **Comms:** HC-05 Bluetooth module (UART)
+- **Frame:** Custom aluminium extrusion or 3D-printed chassis
+
+## Control Architecture
+
+Cascaded PID with three loops:
+
+**Outer loop (balance):** Angle error → desired wheel velocity
+**Inner loop (velocity):** Wheel velocity error → motor PWM
+**Yaw loop:** Differential motor command for turning
+
+```c
+// Complementary filter — runs every 2ms
+float alpha = 0.98f;
+float angle = alpha * (angle + gyro_rate * dt)
+            + (1.0f - alpha) * accel_angle;
+
+// Outer PID — angle to velocity setpoint
+float vel_sp = PID_Update(&balance_pid, target_angle - angle, dt);
+
+// Inner PID — velocity error to PWM
+float pwm = PID_Update(&velocity_pid, vel_sp - encoder_velocity, dt);
+Motor_SetPWM(pwm);
+```
+
+## FreeRTOS Task Structure
+
+| Task | Priority | Period |
+|---|---|---|
+| IMU Read & Filter | Highest (5) | 2ms |
+| Balance PID | High (4) | 2ms |
+| Encoder Read | High (4) | 5ms |
+| BT Command Parse | Normal (2) | 20ms |
+| Telemetry TX | Low (1) | 100ms |
+
+## Tuning Procedure
+
+1. Lock robot upright mechanically, tune velocity PID only
+2. Release — tune outer balance PID (Kp first, then Kd)
+3. Add integral only after Kp/Kd are stable to remove steady-state lean
+4. Test disturbance rejection — kick the robot, measure recovery time
+5. Log angle, setpoint, and PWM at 500Hz to PC via UART for analysis
+
+## Safety Notes
+
+- Implement hard-stop if angle > ±45° (motor disable + alert)
+- Cap maximum motor PWM to 85% to leave headroom for disturbance
+- Add watchdog timer — reset MCU if control loop stalls > 10ms
+- Use motor current sensing — disable on overcurrent to protect H-bridge
+
+## Deliverables
+
+- Full PCB schematic in KiCad
+- FreeRTOS firmware with documented task graph
+- PID tuning log with Bode analysis plots
+- 2-minute stability demonstration video">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80" alt="Self-Balancing Robot" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Robotics</span>
+      <span class="card-difficulty diff-advanced">Advanced</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-001</div>
+      <div class="card-title">Self-Balancing Two-Wheeled Robot with Adaptive PID</div>
+      <div class="card-desc">Inverted pendulum robot using cascaded PID loops, MPU-6050 complementary filter, and FreeRTOS on STM32F4 with real-time disturbance rejection.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">STM32</span><span class="ctag">MPU-6050</span><span class="ctag">PID</span><span class="ctag">FreeRTOS</span><span class="ctag">Encoders</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 10–14 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 02 -->
+  <div class="project-card" data-category="iot embedded"
+    data-id="PRJ-002" data-difficulty="Intermediate" data-diff-class="diff-intermediate"
+    data-duration="6–8 weeks" data-category-label="IoT"
+    data-img="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80"
+    data-title="Industrial-Grade Wireless Sensor Network for Predictive Maintenance"
+    data-tags="ESP32,MQTT,InfluxDB,Grafana,Vibration,FFT,Edge-Computing"
+    data-content="## Project Overview
+
+Design a wireless sensor network that monitors industrial machine health using vibration, temperature, and current signatures. The system uses edge FFT processing on ESP32 nodes to extract frequency-domain features locally, transmitting only processed data — not raw samples — to an MQTT broker for storage in InfluxDB and visualization in Grafana.
+
+## Engineering Challenge
+
+Industrial environments have heavy EMI, power fluctuations, and temperature extremes. Sending raw 2kHz vibration samples over WiFi is impractical at scale. The critical engineering decisions are: what to compute at the edge vs the cloud, and how to design for reliable operation in a noisy environment.
+
+## Hardware Per Node
+
+- **MCU:** ESP32-S3 (dual core, 240MHz)
+- **Vibration:** ADXL345 3-axis accelerometer (SPI at 4MHz)
+- **Temperature:** PT100 RTD with MAX31865 SPI interface
+- **Current:** SCT-013 non-invasive CT clamp + ADS1115 ADC
+- **Power:** 24V DIN rail supply → LM2596 buck → 3.3V
+- **Enclosure:** IP65 ABS enclosure with cable glands
+
+## Edge FFT Processing
+
+```c
+// Sample 512 points at 2kHz, compute FFT on Core 1
+#define FFT_SIZE 512
+#define SAMPLE_RATE_HZ 2000
+
+float vReal[FFT_SIZE], vImag[FFT_SIZE];
+
+void vibration_task(void *pvParams)
+{
+    while (1) {
+        adxl345_read_samples(vReal, FFT_SIZE, SAMPLE_RATE_HZ);
+        memset(vImag, 0, sizeof(vImag));
+
+        FFT_Windowing(vReal, FFT_SIZE, FFT_WIN_TYP_HAMMING, FFT_FORWARD);
+        FFT_Compute(vReal, vImag, FFT_SIZE, FFT_FORWARD);
+        FFT_ComplexToMagnitude(vReal, vImag, FFT_SIZE);
+
+        // Extract dominant frequency and RMS — not raw data
+        float peak_freq = FFT_MajorPeak(vReal, FFT_SIZE, SAMPLE_RATE_HZ);
+        float rms       = compute_rms(vReal, FFT_SIZE / 2);
+
+        mqtt_publish_features(peak_freq, rms);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+```
+
+## MQTT Payload Schema
+
+```json
+{
+  "node_id": "machine_03_bearing_A",
+  "ts": 1719000000,
+  "vibration": { "peak_hz": 47.3, "rms_g": 0.82 },
+  "temperature_c": 62.4,
+  "current_rms_a": 8.1,
+  "alert": false
+}
+```
+
+## Threshold Alert Logic
+
+```c
+// Bearing fault detection — looseness and imbalance signatures
+if (rms_g > BEARING_RMS_THRESHOLD || peak_hz > FAULT_FREQ_UPPER) {
+    alert_payload.alert = true;
+    mqtt_publish_alert(&alert_payload);
+    led_blink(LED_RED, 3);
+}
+```
+
+## Grafana Dashboard Panels
+
+- Real-time RMS trend per machine (line chart, 24h)
+- Dominant frequency waterfall plot
+- Temperature heatmap across all nodes
+- Alert timeline with severity color coding
+
+## Safety & Reliability Notes
+
+- Use MQTT QoS Level 1 — at-least-once delivery for alerts
+- Implement local flash buffering (SPIFFS) for 24h of data when WiFi drops
+- Watchdog timer resets node if MQTT task hangs > 30s
+- Calibrate each accelerometer against known reference before deployment
+
+## Deliverables
+
+- ESP32 firmware (FreeRTOS, dual-core task allocation)
+- Docker Compose stack: Mosquitto + InfluxDB + Grafana
+- Node enclosure mechanical drawing
+- Predictive maintenance baseline report (normal vs fault FFT)">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="IoT Sensors" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">IoT</span>
+      <span class="card-difficulty diff-intermediate">Intermediate</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-002</div>
+      <div class="card-title">Industrial Wireless Sensor Network — Predictive Maintenance</div>
+      <div class="card-desc">Edge FFT on ESP32 nodes extracts vibration frequency features locally and pushes processed data to MQTT/InfluxDB/Grafana for machine health dashboards.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">ESP32</span><span class="ctag">MQTT</span><span class="ctag">FFT</span><span class="ctag">InfluxDB</span><span class="ctag">Grafana</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 6–8 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 03 -->
+  <div class="project-card" data-category="robotics vision"
+    data-id="PRJ-003" data-difficulty="Advanced" data-diff-class="diff-advanced"
+    data-duration="12–16 weeks" data-category-label="Robotics + Vision"
+    data-img="https://images.unsplash.com/photo-1561144257-e32e8506e5ac?w=800&q=80"
+    data-title="4-DOF Pick-and-Place Robot Arm with Vision Guided Sorting"
+    data-tags="ROS2,OpenCV,Servo,Kinematics,Python,Raspberry-Pi,YOLO"
+    data-content="## Project Overview
+
+Build a 4-DOF robotic arm that uses a downward-facing camera to detect, classify, and pick objects on a conveyor belt and sort them into bins by color and shape. The system runs ROS 2 on a Raspberry Pi 5 for high-level planning while a dedicated Arduino Mega manages servo control and force feedback.
+
+## Engineering Challenge
+
+Inverse kinematics for a 4-DOF arm have singularities and multiple solutions. The vision pipeline must be robust to varying lighting. Timing coordination between the vision system, IK solver, and servo controller must be deterministic to avoid missed picks on a moving belt.
+
+## Hardware
+
+- **Compute:** Raspberry Pi 5 (8GB) running ROS 2 Humble
+- **Micro:** Arduino Mega 2560 (servo PWM generation)
+- **Arm:** 4× MG996R digital servos (shoulder, elbow, wrist pitch, wrist roll)
+- **Gripper:** Parallel jaw with SG90 servo + FSR pressure sensor
+- **Camera:** Raspberry Pi Camera Module 3 (12MP) on fixed mount
+- **Belt:** DC motor-driven timing belt, 200mm/s nominal speed
+
+## Inverse Kinematics (Geometric Approach)
+
+```python
+import numpy as np
+
+def inverse_kinematics(x, y, z, l1=120, l2=100, l3=80):
+    # l1, l2, l3 in mm — upper arm, forearm, wrist
+    theta1 = np.arctan2(y, x)  # base rotation
+
+    r = np.sqrt(x**2 + y**2)
+    s = z - l1  # vertical offset
+
+    D = (r**2 + s**2 - l2**2 - l3**2) / (2 * l2 * l3)
+    D = np.clip(D, -1.0, 1.0)  # clamp to avoid domain errors at singularities
+
+    theta3 = np.arctan2(-np.sqrt(1 - D**2), D)  # elbow-down config
+    theta2 = np.arctan2(s, r) - np.arctan2(l3*np.sin(theta3), l2 + l3*np.cos(theta3))
+
+    return np.degrees([theta1, theta2, theta3])
+```
+
+## Vision Pipeline (OpenCV + YOLOv8n)
+
+```python
+import cv2
+from ultralytics import YOLO
+
+model = YOLO('yolov8n.pt')  # lightweight nano model for Pi 5
+
+def detect_objects(frame):
+    results = model(frame, conf=0.6, classes=[0,1,2])  # color-coded blocks only
+    objects = []
+    for box in results[0].boxes:
+        cx = int((box.xyxy[0][0] + box.xyxy[0][2]) / 2)
+        cy = int((box.xyxy[0][1] + box.xyxy[0][3]) / 2)
+        world_x, world_y = pixel_to_world(cx, cy)  # calibrated homography
+        objects.append({'class': int(box.cls), 'x': world_x, 'y': world_y})
+    return objects
+```
+
+## ROS 2 Node Architecture
+
+- `/camera_node` — captures frames, publishes `/detected_objects`
+- `/ik_solver_node` — subscribes to detections, computes joint angles
+- `/arm_controller_node` — sends servo commands over serial to Arduino
+- `/belt_sync_node` — reads belt encoder, adjusts pick timing
+
+## Belt Synchronization
+
+```python
+# Predict object position at pick time based on belt velocity
+def predict_pick_position(obj_x, belt_vel_mm_s, travel_time_s):
+    return obj_x + belt_vel_mm_s * travel_time_s
+```
+
+## Calibration Procedure
+
+1. Print checkerboard target on belt surface
+2. Run `cv2.calibrateCamera()` to get intrinsics + distortion
+3. Place known points and compute homography (pixel → world mm)
+4. Verify with 10 independent points — RMS error must be < 2mm
+
+## Deliverables
+
+- URDF robot model for RViz visualization
+- ROS 2 workspace with all nodes
+- IK solver with singularity detection
+- Calibration notebook (Jupyter)
+- Pick success rate report (target: > 92%)">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1561144257-e32e8506e5ac?w=800&q=80" alt="Robot Arm" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Robotics + Vision</span>
+      <span class="card-difficulty diff-advanced">Advanced</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-003</div>
+      <div class="card-title">4-DOF Pick-and-Place Arm with Vision-Guided Sorting</div>
+      <div class="card-desc">ROS 2 controlled robot arm using YOLOv8 object detection and geometric IK to sort conveyor belt objects into bins in real time on Raspberry Pi 5.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">ROS 2</span><span class="ctag">OpenCV</span><span class="ctag">YOLO</span><span class="ctag">Kinematics</span><span class="ctag">Python</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 12–16 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- PROJECT 04 -->
+  <div class="project-card" data-category="iot embedded"
+    data-id="PRJ-004" data-difficulty="Intermediate" data-diff-class="diff-intermediate"
+    data-duration="5–7 weeks" data-category-label="IoT / Embedded"
+    data-img="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&q=80"
+    data-title="Smart Agriculture Node — Soil, Climate & Irrigation Automation"
+    data-tags="ESP32,LoRa,Capacitive-Soil-Sensor,MQTT,Solar,Low-Power"
+    data-content="## Project Overview
+
+Design a solar-powered, low-power field sensor node that monitors soil moisture, ambient temperature, humidity, and light intensity. The node uses LoRaWAN (via TTN) for long-range wireless transmission and triggers drip irrigation valves autonomously based on configurable soil moisture thresholds.
+
+## Engineering Challenge
+
+Field nodes operate on solar with no mains backup. Power budget is critical — the entire node must consume < 20mA average to survive cloudy weeks on a 6000mAh LiFePO4 cell. Deep sleep between samples is mandatory. LoRaWAN duty cycle limits (1% for EU868) must be respected.
+
+## Hardware
+
+- **MCU:** ESP32 with TTGO LoRa32 module (SX1276)
+- **Soil Moisture:** Capacitive sensor (not resistive — corrosion-free) + ADC
+- **Climate:** DHT22 for temperature/humidity; BH1750 for lux
+- **Valve:** 12V solenoid valve with MOSFET drive (IRF520)
+- **Power:** 6W solar panel → TP4056 charger → LiFePO4 3.2V 6Ah
+- **Enclosure:** IP67 junction box with sealed cable entries
+
+## Power Budget (Active vs Sleep)
+
+| Mode | Current | Duration |
+|---|---|---|
+| Deep sleep | 15μA | 14m 50s |
+| Sensor wakeup | 35mA | 2s |
+| LoRa TX (20dBm) | 120mA | 250ms |
+| Valve actuation | 350mA | up to 60s (irrigation) |
+
+## Firmware — Deep Sleep Cycle
+
+```c
+#define SLEEP_DURATION_US (15 * 60 * 1000000ULL)  // 15 min
+
+void app_main(void)
+{
+    sensors_init();
+    SensorData data = sensors_read_all();
+
+    if (data.soil_moisture < IRRIGATION_THRESHOLD_PCT) {
+        valve_open();
+        vTaskDelay(pdMS_TO_TICKS(IRRIGATION_DURATION_MS));
+        valve_close();
+    }
+
+    lora_transmit(&data);  // LoRaWAN OTAA join cached in RTC memory
+
+    esp_sleep_enable_timer_wakeup(SLEEP_DURATION_US);
+    esp_deep_sleep_start();
+}
+```
+
+## LoRaWAN Payload (Cayenne LPP Format)
+
+```c
+// Using CayenneLPP for TTN decoder compatibility
+lpp.addTemperature(1, data.temp_c);
+lpp.addRelativeHumidity(2, data.humidity_pct);
+lpp.addAnalogInput(3, data.soil_moisture_pct);
+lpp.addLuminosity(4, data.lux);
+lpp.addDigitalOutput(5, data.valve_state);
+```
+
+## Safety Notes
+
+- Hard-cap irrigation to 90 seconds per cycle — prevents waterlogging
+- Over-voltage protection on solar input (TVS diode on panel line)
+- If LoRa fails 3 consecutive attempts, log to SPIFFS and retry next cycle
+- Monitor battery voltage — suspend irrigation below 3.1V to protect cell
+
+## Deliverables
+
+- KiCad PCB for sensor node
+- ESP-IDF firmware with RTC state persistence
+- TTN application decoder (JavaScript)
+- Node-RED flow: TTN → InfluxDB → Grafana field dashboard
+- 30-day field test data report">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&q=80" alt="Smart Agriculture" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">IoT / Embedded</span>
+      <span class="card-difficulty diff-intermediate">Intermediate</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-004</div>
+      <div class="card-title">Smart Agriculture Node — Soil, Climate & Irrigation Automation</div>
+      <div class="card-desc">Solar-powered LoRaWAN field node with 15-minute deep sleep cycles, autonomous irrigation control, and Cayenne LPP telemetry to The Things Network.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">LoRaWAN</span><span class="ctag">ESP32</span><span class="ctag">Solar</span><span class="ctag">Low-Power</span><span class="ctag">MQTT</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 5–7 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 05 -->
+  <div class="project-card" data-category="robotics control"
+    data-id="PRJ-005" data-difficulty="Pro" data-diff-class="diff-pro"
+    data-duration="16–20 weeks" data-category-label="Robotics"
+    data-img="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80"
+    data-title="Autonomous Line-Following AGV with Dynamic Obstacle Avoidance"
+    data-tags="ROS2,LIDAR,Navigation,PID,STM32,CAN-Bus,Embedded"
+    data-content="## Project Overview
+
+Build a differential-drive Autonomous Guided Vehicle (AGV) that navigates a factory floor via a magnetic guidance tape while using a 2D LiDAR to detect and dynamically avoid obstacles. Speed is regulated by a closed-loop motor controller over CAN bus. High-level path planning runs on a Jetson Nano via ROS 2 Nav2.
+
+## Engineering Challenge
+
+The navigation stack must simultaneously follow the magnetic tape (low-level reactive) and avoid dynamic obstacles (high-level planning). The two control modes must transition smoothly without oscillation. CAN bus arbitration between the motion controller and the safety ECU must be correctly prioritised — safety always wins.
+
+## Architecture Layers
+
+**Layer 1 — Safety ECU (STM32F4):** Reads emergency stop, bumper strips, motor current. Has highest-priority CAN ID. Can hard-stop all motion independently of the main controller.
+
+**Layer 2 — Motion Controller (STM32H7):** Closed-loop velocity control for both wheels via quadrature encoders. Receives velocity commands over CAN from Layer 3.
+
+**Layer 3 — Navigation (Jetson Nano + ROS 2):** Runs Nav2 costmap, publishes `/cmd_vel`, bridges to CAN via custom ROS node.
+
+## CAN Message Architecture
+
+```c
+// CAN ID priority (lower = higher priority)
+#define CAN_ID_SAFETY_ESTOP       0x001  // Highest — safety ECU
+#define CAN_ID_MOTION_VELOCITY    0x100  // Velocity command
+#define CAN_ID_ENCODER_FEEDBACK   0x101  // Encoder state
+#define CAN_ID_NAV_STATUS         0x200  // Navigation telemetry
+```
+
+## Motor Velocity PID (STM32H7)
+
+```c
+// Runs at 1kHz — velocity loop for left and right wheels independently
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance == TIM6) {
+        float left_vel  = encoder_get_velocity(ENCODER_LEFT);
+        float right_vel = encoder_get_velocity(ENCODER_RIGHT);
+
+        float left_pwm  = PID_Compute(&pid_left,  target_vel_left  - left_vel);
+        float right_pwm = PID_Compute(&pid_right, target_vel_right - right_vel);
+
+        MotorDriver_Set(MOTOR_LEFT,  left_pwm);
+        MotorDriver_Set(MOTOR_RIGHT, right_pwm);
+    }
+}
+```
+
+## Obstacle Avoidance Mode Transition
+
+```python
+# ROS 2 node — blends tape following and Nav2 avoidance
+def cmd_vel_callback(self, nav_cmd):
+    tape_signal = self.magnetic_sensor.get_lateral_error()
+
+    if self.obstacle_detected:
+        # Full Nav2 control
+        self.publish_to_can(nav_cmd)
+    else:
+        # Pure tape following with lateral PID
+        tape_cmd = self.tape_pid.compute(tape_signal)
+        self.publish_to_can(tape_cmd)
+```
+
+## Safety Requirements
+
+- ESTOP response time < 50ms from trigger to motor disable
+- CAN bus health monitored — safe stop if no motion command for > 200ms
+- Maximum speed cap: 0.8 m/s in obstacle-free zones, 0.3 m/s near detected obstacles
+- Bumper strips trigger immediate reverse + ESTOP regardless of nav state
+
+## Deliverables
+
+- Full CAN DBC file (message database)
+- STM32 firmware for both ECUs
+- ROS 2 workspace with Nav2 config and custom CAN bridge
+- System-level FMEA (Failure Mode and Effects Analysis)
+- 30-minute autonomous operation demonstration">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80" alt="AGV Robot" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Robotics</span>
+      <span class="card-difficulty diff-pro">Production</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-005</div>
+      <div class="card-title">Autonomous AGV with LiDAR Obstacle Avoidance & CAN Bus</div>
+      <div class="card-desc">Factory-floor AGV with layered architecture — STM32 safety ECU, H7 velocity controller over CAN, and ROS 2 Nav2 on Jetson Nano for dynamic path planning.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">ROS 2</span><span class="ctag">CAN Bus</span><span class="ctag">LiDAR</span><span class="ctag">STM32</span><span class="ctag">Nav2</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 16–20 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 06 -->
+  <div class="project-card" data-category="embedded control"
+    data-id="PRJ-006" data-difficulty="Intermediate" data-diff-class="diff-intermediate"
+    data-duration="6–9 weeks" data-category-label="Control Systems"
+    data-img="https://images.unsplash.com/photo-1581092162384-8987c1d64718?w=800&q=80"
+    data-title="BLDC Motor FOC Driver — Field-Oriented Control from Scratch"
+    data-tags="STM32,FOC,BLDC,DRV8302,Current-Sensing,Hall-Sensors"
+    data-content="## Project Overview
+
+Implement Field-Oriented Control (FOC) for a BLDC motor from first principles on STM32G4. The project covers Clarke/Park transforms, space vector modulation (SVM), PI current controllers in the rotating dq frame, and position/velocity estimation using hall sensors and optional encoder.
+
+## Engineering Challenge
+
+FOC requires high-bandwidth current sampling (synchronised to PWM switching), floating-point Clarke/Park math at > 20kHz, and dead-time compensation in the gate driver. Getting all three right simultaneously is the core challenge of this project.
+
+## Hardware
+
+- **MCU:** STM32G474 (170MHz, hardware trigonometry accelerator)
+- **Gate Driver:** DRV8302 (3-phase integrated driver)
+- **Current Sensing:** 3× INA240 inline amplifiers (shunt on each phase)
+- **Motor:** 24V 3-phase BLDC, 7 pole pairs, 200W
+- **Position:** 3× Hall effect sensors (60° spacing)
+- **Bus Voltage:** 24V, 10A rated supply
+
+## FOC Control Loop (20kHz)
+
+```c
+// Triggered by TIM1 center-aligned PWM update interrupt
+void TIM1_UP_IRQHandler(void)
+{
+    // 1. Sample phase currents (synchronised to PWM midpoint)
+    float Ia = adc_read_phase_current(PHASE_A);
+    float Ib = adc_read_phase_current(PHASE_B);
+    float Ic = -(Ia + Ib);  // Kirchhoff: Ic = -Ia - Ib
+
+    // 2. Clarke transform (abc → αβ stationary frame)
+    float Ialpha = Ia;
+    float Ibeta  = (Ia + 2.0f * Ib) * ONE_OVER_SQRT3;
+
+    // 3. Park transform (αβ → dq rotating frame)
+    float sin_theta = sinf(rotor_angle);
+    float cos_theta = cosf(rotor_angle);
+    float Id = Ialpha * cos_theta + Ibeta * sin_theta;
+    float Iq = -Ialpha * sin_theta + Ibeta * cos_theta;
+
+    // 4. PI controllers in dq frame
+    float Vd = PI_Update(&pid_d, Id_ref - Id);
+    float Vq = PI_Update(&pid_q, Iq_ref - Iq);
+
+    // 5. Inverse Park + SVM → PWM duties
+    float Valpha = Vd * cos_theta - Vq * sin_theta;
+    float Vbeta  = Vd * sin_theta + Vq * cos_theta;
+    svm_compute(Valpha, Vbeta, &duty_A, &duty_B, &duty_C);
+
+    TIM1->CCR1 = duty_A;
+    TIM1->CCR2 = duty_B;
+    TIM1->CCR3 = duty_C;
+}
+```
+
+## Rotor Angle from Hall Sensors
+
+```c
+// 60° electrical sectors from hall state
+static const float hall_angle_table[8] = {
+    0.0f, 0.0f, 4.189f, 5.236f, 2.094f, 1.047f, 3.142f, 0.0f
+};
+float rotor_angle = hall_angle_table[hall_state] + hall_interpolation_offset;
+```
+
+## Tuning Sequence
+
+1. Zero all PI gains — motor should be stationary
+2. Tune Id PI (set Id_ref = 0, Iq_ref = 0) — eliminate any d-axis current
+3. Tune Iq PI open loop with small Iq_ref steps — watch current waveform
+4. Add velocity outer loop — tune velocity PI bandwidth < 1/10 of current bandwidth
+5. Validate with step response: commanded 1000 RPM, measure rise time and overshoot
+
+## Safety Notes
+
+- Implement shoot-through prevention in software AND rely on DRV8302 hardware dead-time
+- Phase overcurrent protection: disable all gates if any phase > 15A
+- DC bus undervoltage lockout: disable below 18V
+- Never run FOC without current sensing — open-loop BLDC only as fallback
+
+## Deliverables
+
+- STM32CubeIDE project with documented FOC loop
+- Oscilloscope captures: phase currents at 500/1000/2000 RPM
+- Step response plots (velocity and current loops)
+- Block diagram of complete FOC architecture">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1581092162384-8987c1d64718?w=800&q=80" alt="Motor Control" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Control Systems</span>
+      <span class="card-difficulty diff-intermediate">Intermediate</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-006</div>
+      <div class="card-title">BLDC Motor Field-Oriented Control from Scratch</div>
+      <div class="card-desc">Implementing FOC on STM32G4 — Clarke/Park transforms, dq-frame PI current controllers, and Space Vector Modulation running at 20kHz with hardware-synced ADC sampling.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">FOC</span><span class="ctag">STM32G4</span><span class="ctag">BLDC</span><span class="ctag">DRV8302</span><span class="ctag">SVM</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 6–9 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- PROJECT 07 -->
+  <div class="project-card" data-category="vision embedded"
+    data-id="PRJ-007" data-difficulty="Advanced" data-diff-class="diff-advanced"
+    data-duration="8–12 weeks" data-category-label="Edge AI / Vision"
+    data-img="https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=800&q=80"
+    data-title="Edge AI Defect Detection on a PCB Inspection Line"
+    data-tags="TFLite,OpenCV,Raspberry-Pi,Edge-AI,Industrial,CNN"
+    data-content="## Project Overview
+
+Deploy a convolutional neural network for PCB surface defect detection on a Raspberry Pi 5 with camera module, running inference at 15+ FPS using TensorFlow Lite with quantised INT8 model. The system classifies defects into categories: missing component, solder bridge, tombstoning, and misalignment — and triggers a pneumatic reject gate via GPIO.
+
+## Engineering Challenge
+
+A TFLite INT8 model must achieve > 94% accuracy while running within the thermal limits of a Pi 5 with passive cooling. False positives are costly (good boards rejected); false negatives are catastrophic (defective boards shipped). The threshold tuning between these two risks is the core engineering decision.
+
+## Hardware
+
+- **Compute:** Raspberry Pi 5 (8GB) + Pi AI HAT (Hailo-8L NPU, 13 TOPS)
+- **Camera:** Global shutter OV9281 camera (prevents motion blur at 200mm/s belt speed)
+- **Lighting:** Diffuse ring LED (5500K) with PWM dimmer for consistent illumination
+- **Actuator:** 24V 5/2-way solenoid valve (reject gate pneumatics) via optoisolated relay
+- **Trigger:** Retroreflective photoelectric sensor — triggers capture at fixed belt position
+
+## Model Architecture
+
+```python
+# MobileNetV2 fine-tuned on custom PCB defect dataset
+base = tf.keras.applications.MobileNetV2(
+    input_shape=(224, 224, 3),
+    include_top=False,
+    weights='imagenet'
+)
+base.trainable = False  # freeze base, train head only
+
+model = tf.keras.Sequential([
+    base,
+    tf.keras.layers.GlobalAveragePooling2D(),
+    tf.keras.layers.Dropout(0.3),
+    tf.keras.layers.Dense(5, activation='softmax')  # 4 defect + 1 good
+])
+```
+
+## INT8 Quantisation
+
+```python
+converter = tf.lite.TFLiteConverter.from_saved_model('pcb_defect_model')
+converter.optimizations = [tf.lite.Optimize.DEFAULT]
+converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
+converter.inference_input_type  = tf.int8
+converter.inference_output_type = tf.int8
+
+# Representative dataset for calibration
+def representative_dataset():
+    for img in calibration_images[:200]:
+        yield [np.expand_dims(img, 0).astype(np.float32)]
+
+converter.representative_dataset = representative_dataset
+tflite_model = converter.convert()
+```
+
+## Inference Pipeline
+
+```python
+# Runs on Hailo NPU via Hailo Runtime API
+def inspect_board(frame):
+    roi = extract_board_roi(frame, template_match=True)
+    roi_resized = cv2.resize(roi, (224, 224))
+    result = hailo_model.infer(roi_resized)
+
+    class_id   = np.argmax(result)
+    confidence = result[class_id]
+
+    if class_id != CLASS_GOOD and confidence > REJECTION_THRESHOLD:
+        gpio_trigger_reject_gate()
+        log_defect(class_id, confidence, frame)
+
+    return class_id, confidence
+```
+
+## Dataset Requirements
+
+- Minimum 500 images per defect class
+- 80/10/10 train/val/test split
+- Data augmentation: horizontal flip, ±10° rotation, brightness ±20%
+- Label with LabelImg in Pascal VOC format
+
+## Deliverables
+
+- Annotated dataset (500+ images/class)
+- Training notebook (Google Colab compatible)
+- TFLite INT8 model with benchmark results
+- Pi 5 deployment scripts with Hailo HAT integration
+- Confusion matrix and ROC curve report
+- 10-minute live inspection demonstration">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=800&q=80" alt="PCB Inspection" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Edge AI / Vision</span>
+      <span class="card-difficulty diff-advanced">Advanced</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-007</div>
+      <div class="card-title">Edge AI Defect Detection on a PCB Inspection Line</div>
+      <div class="card-desc">INT8 quantised MobileNetV2 on Raspberry Pi 5 with Hailo NPU — real-time PCB defect classification at 15 FPS triggering pneumatic reject gate via GPIO.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">TFLite</span><span class="ctag">Hailo NPU</span><span class="ctag">Edge AI</span><span class="ctag">OpenCV</span><span class="ctag">CNN</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 8–12 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 08 -->
+  <div class="project-card" data-category="iot embedded"
+    data-id="PRJ-008" data-difficulty="Intermediate" data-diff-class="diff-intermediate"
+    data-duration="5–7 weeks" data-category-label="Embedded / Safety"
+    data-img="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80"
+    data-title="Multi-Zone Gas Detection System with Modbus RTU & Alarm Panel"
+    data-tags="STM32,Modbus-RTU,MQ135,BLE,RS485,Safety,RTOS"
+    data-content="## Project Overview
+
+Build a multi-zone gas detection and alarm system for industrial use. Sensor nodes communicate over RS-485 Modbus RTU to a central master controller that drives a physical alarm panel (lights, sounder, zone map). Bluetooth LE provides mobile status monitoring. The system must comply with basic IEC 60079 safety logic.
+
+## Hardware Per Node
+
+- **MCU:** STM32F103C8 (Blue Pill)
+- **Gas Sensors:** MQ-2 (combustible), MQ-135 (air quality/CO2), MQ-7 (CO)
+- **RS-485:** MAX485 transceiver
+- **Alarm Output:** Open-collector relay for local sounder
+- **Modbus Address:** Set via DIP switches
+
+## Master Controller
+
+- **MCU:** STM32F407
+- **Interface:** RS-485 Modbus RTU master
+- **Panel:** 8-zone LED annunciator + piezo sounder
+- **Bluetooth:** HC-08 BLE module
+- **Display:** 2.8-inch TFT (ILI9341 SPI)
+
+## Modbus RTU Node Firmware
+
+```c
+// Each node responds to Modbus Read Holding Registers (FC03)
+// Register map:
+// 0x0000 — Gas sensor 1 raw ADC (MQ-2)
+// 0x0001 — Gas sensor 2 raw ADC (MQ-135)
+// 0x0002 — Gas sensor 3 raw ADC (MQ-7)
+// 0x0003 — Alarm status bitmask
+// 0x0004 — Node uptime (seconds)
+
+void Modbus_HandleRequest(ModbusFrame *req)
+{
+    if (req->function_code == MB_FC_READ_HOLDING_REGS) {
+        uint16_t regs[5] = {
+            adc_read(MQ2_CHANNEL),
+            adc_read(MQ135_CHANNEL),
+            adc_read(MQ7_CHANNEL),
+            alarm_get_status(),
+            (uint16_t)(HAL_GetTick() / 1000)
+        };
+        Modbus_SendResponse(req->node_id, regs, 5);
+    }
+}
+```
+
+## Master Poll Loop
+
+```c
+// Poll all 8 nodes every 500ms
+void GasMonitor_PollCycle(void)
+{
+    for (uint8_t zone = 1; zone <= 8; zone++) {
+        ModbusData data;
+        if (Modbus_ReadHoldingRegs(zone, 0x0000, 5, &data) == MB_OK) {
+            Zone_UpdateReadings(zone, &data);
+            Zone_EvaluateAlarms(zone, &data);
+        } else {
+            Zone_SetFault(zone, FAULT_COMM_TIMEOUT);
+        }
+    }
+}
+```
+
+## Alarm Logic (IEC 60079 Inspired)
+
+- **Pre-alarm (20% LEL):** Amber LED, slow intermittent tone
+- **Alarm 1 (40% LEL):** Red LED, fast continuous tone, relay energised
+- **Alarm 2 (60% LEL):** All-zone red, evacuation tone, panel lock
+- **Fault:** Yellow flashing, node offline notification on display
+
+## Safety Notes
+
+- Sensors require 24–48h warm-up before calibration is valid
+- Calibrate in clean air (baseline) and against known gas concentration
+- RS-485 bus must be terminated with 120Ω at both ends
+- Watchdog on every node — if no Modbus activity in 5s, trigger local alarm independently
+
+## Deliverables
+
+- Modbus register map document
+- STM32 firmware for node and master
+- Panel wiring diagram
+- Calibration procedure for each sensor type
+- Alarm logic truth table with test evidence">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80" alt="Industrial Safety" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Embedded / Safety</span>
+      <span class="card-difficulty diff-intermediate">Intermediate</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-008</div>
+      <div class="card-title">Multi-Zone Gas Detection with Modbus RTU & Alarm Panel</div>
+      <div class="card-desc">RS-485 Modbus RTU networked gas sensor nodes reporting to a central STM32 master with a physical 8-zone alarm annunciator and BLE mobile monitoring.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">Modbus RTU</span><span class="ctag">RS-485</span><span class="ctag">STM32</span><span class="ctag">Safety</span><span class="ctag">BLE</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 5–7 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 09 -->
+  <div class="project-card" data-category="robotics control"
+    data-id="PRJ-009" data-difficulty="Advanced" data-diff-class="diff-advanced"
+    data-duration="10–14 weeks" data-category-label="Robotics"
+    data-img="https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&q=80"
+    data-title="Hexapod Walking Robot with Tripod Gait & Terrain Adaptation"
+    data-tags="STM32,18-DOF,Kinematics,Servos,IMU,Gait-Planning"
+    data-content="## Project Overview
+
+Design and build an 18-DOF hexapod robot using three servos per leg. Implement tripod gait for forward locomotion, adaptive leg height based on IMU roll/pitch feedback, and a body pose controller that keeps the thorax level regardless of terrain inclination.
+
+## Engineering Challenge
+
+18 servos must be orchestrated in real-time with sub-millisecond synchronisation. Inverse kinematics per leg must be solved in under 200μs. Body IK (body pose → leg endpoint corrections) adds another layer of coordinate transformation. Power management for 18 MG996R servos under simultaneous load is a real hardware challenge.
+
+## Leg Inverse Kinematics
+
+```c
+// Per-leg 3-DOF IK (coxa-femur-tibia)
+typedef struct { float coxa, femur, tibia; } LegAngles;
+
+LegAngles Leg_IK(float x, float y, float z)
+{
+    // Coxa angle (horizontal rotation)
+    float coxa = atan2f(y, x);
+    float L     = sqrtf(x*x + y*y) - COXA_LENGTH;
+    float H     = z;
+    float L2    = sqrtf(L*L + H*H);
+
+    // Femur angle
+    float alpha = atan2f(H, L);
+    float beta  = acosf((FEMUR_LEN*FEMUR_LEN + L2*L2 - TIBIA_LEN*TIBIA_LEN)
+                       / (2.0f * FEMUR_LEN * L2));
+    float femur = alpha + beta;
+
+    // Tibia angle
+    float gamma = acosf((FEMUR_LEN*FEMUR_LEN + TIBIA_LEN*TIBIA_LEN - L2*L2)
+                       / (2.0f * FEMUR_LEN * TIBIA_LEN));
+    float tibia = gamma - (float)M_PI;
+
+    return (LegAngles){ coxa, femur, tibia };
+}
+```
+
+## Tripod Gait Sequence
+
+```
+Stance: Legs 1,3,5 (right-front, left-mid, right-rear)
+Swing:  Legs 2,4,6 (left-front, right-mid, left-rear)
+Alternate every half-cycle
+```
+
+## Terrain Adaptation (IMU Feedback)
+
+```c
+// Level body against terrain slope
+void BodyPose_LevelAdapt(float roll, float pitch)
+{
+    // Distribute compensation across all 6 leg endpoints
+    for (int i = 0; i < 6; i++) {
+        float dz = -tanf(roll)  * leg_x_offset[i]
+                  + tanf(pitch) * leg_y_offset[i];
+        leg_endpoint[i].z = nominal_height + dz;
+    }
+    // Recompute IK for all 6 legs
+    for (int i = 0; i < 6; i++)
+        leg_angles[i] = Leg_IK(leg_endpoint[i].x, leg_endpoint[i].y, leg_endpoint[i].z);
+}
+```
+
+## Power Budget (18× MG996R)
+
+- Stall torque draw per servo: ~1.4A @ 6V
+- Nominal walking draw (6 servos active simultaneously): ~3.5A
+- Peak (all 18 stall simultaneously): ~25A — MUST use capacitor bank
+- Recommended: 2× 5000mAh 2S LiPo in parallel + 100μF electrolytic per servo pair
+
+## Safety Notes
+
+- Soft-start all servos from 90° neutral on power-up
+- Implement leg-contact detection (FSR under each foot) to prevent commands against solid ground
+- Cap servo angle limits in firmware to ±5° beyond mechanical stops
+
+## Deliverables
+
+- Full 3D CAD model (Fusion 360)
+- STM32 firmware with documented gait planner
+- IK test bench: serial input → observe servo angles
+- Gait analysis video (overhead + side views)
+- Power consumption log at different gait speeds">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&q=80" alt="Hexapod Robot" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Robotics</span>
+      <span class="card-difficulty diff-advanced">Advanced</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-009</div>
+      <div class="card-title">Hexapod Walking Robot with Tripod Gait & Terrain Adaptation</div>
+      <div class="card-desc">18-DOF hexapod with per-leg 3-DOF inverse kinematics, tripod gait planner, and IMU-driven body levelling that compensates for terrain inclination in real time.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">18-DOF</span><span class="ctag">Kinematics</span><span class="ctag">STM32</span><span class="ctag">Gait Planning</span><span class="ctag">IMU</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 10–14 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- PROJECT 10 -->
+  <div class="project-card" data-category="iot control"
+    data-id="PRJ-010" data-difficulty="Intermediate" data-diff-class="diff-intermediate"
+    data-duration="6–8 weeks" data-category-label="IoT / HVAC"
+    data-img="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80"
+    data-title="Building Automation Controller — HVAC Zone Management over BACnet"
+    data-tags="ESP32,BACnet,HVAC,PID,Modbus,BMS,OTA"
+    data-content="## Project Overview
+
+Design a multi-zone HVAC controller that manages damper positions, fan speeds, and setpoint temperatures per zone using PID control. The controller speaks BACnet/IP over Ethernet to integrate with existing Building Management Systems (BMS) and supports Over-The-Air firmware updates via an internal web server.
+
+## Hardware
+
+- **MCU:** ESP32-S2 with Ethernet PHY (W5500 SPI)
+- **Temp/Humidity:** SHT31 per zone (I2C multiplexed via TCA9548A)
+- **Damper:** Belimo actuator with 0–10V modulating input (via MCP4725 DAC)
+- **Fan Speed:** 0–10V VFD reference signal (DAC output)
+- **Occupancy:** PIR sensor per zone (GPIO interrupt)
+- **Relay:** 4-channel relay board (heating/cooling enable)
+
+## BACnet Object Model
+
+```c
+// Exposed BACnet objects per zone
+typedef struct {
+    float present_value;      // BI: temperature reading
+    float setpoint;           // AO: temperature setpoint (writable from BMS)
+    float damper_position;    // AO: 0–100% (writable or auto)
+    bool  occupied;           // BI: occupancy state
+    float fan_speed_pct;      // AO: VFD command
+} ZoneBACnetObjects;
+
+// Object IDs follow ASHRAE 135 naming conventions
+// Zone 1 Temperature: Analog Input, Object Instance 1001
+// Zone 1 Setpoint:    Analog Output, Object Instance 2001
+```
+
+## Zone Temperature PID
+
+```c
+// Runs every 60 seconds (HVAC response is slow — 60s is appropriate)
+float HVAC_ComputeDamperPosition(uint8_t zone)
+{
+    float temp_error = zone[zone].setpoint - zone[zone].temperature;
+    float output = PID_Update(&hvac_pid[zone], temp_error, 60.0f);
+
+    // Clamp to physical limits of Belimo actuator
+    return fmaxf(0.0f, fminf(100.0f, output));
+}
+```
+
+## Occupancy-Based Setback
+
+```c
+void Zone_HandleOccupancyChange(uint8_t zone, bool occupied)
+{
+    if (!occupied) {
+        // Setback 3°C when unoccupied — energy saving
+        zone_config[zone].setpoint -= 3.0f;
+        zone_config[zone].mode      = MODE_SETBACK;
+    } else {
+        zone_config[zone].setpoint  = zone_config[zone].comfort_setpoint;
+        zone_config[zone].mode      = MODE_COMFORT;
+    }
+}
+```
+
+## OTA Update via Internal Web Server
+
+```c
+// ESP32 serves update UI at http://controller.local/update
+httpd_uri_t ota_uri = {
+    .uri      = "/update",
+    .method   = HTTP_POST,
+    .handler  = ota_post_handler
+};
+// Validates firmware signature (SHA-256) before applying
+```
+
+## Safety Notes
+
+- Minimum damper position 15% always — no zone can be fully closed (pressure build-up)
+- Maximum heating/cooling run time: 4 hours continuous before mandatory rest cycle
+- All setpoints sanity-checked: 16°C–28°C range enforced in firmware
+- BACnet writable objects have priority array — BMS override only at priority ≤ 8
+
+## Deliverables
+
+- Full BACnet object list and EDE (Engineering Data Exchange) file
+- ESP32 firmware with W5500 Ethernet and BACnet/IP stack
+- OTA update mechanism with rollback on checksum failure
+- PID tuning results per zone type (open-plan vs small office)
+- Integration test report against BACnet browser tool">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80" alt="Building Automation" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">IoT / HVAC</span>
+      <span class="card-difficulty diff-intermediate">Intermediate</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-010</div>
+      <div class="card-title">Building Automation Controller — HVAC Zone Management over BACnet</div>
+      <div class="card-desc">Multi-zone HVAC controller with Belimo damper PID control, occupancy-based setback, BACnet/IP integration for BMS compatibility, and OTA firmware updates.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">BACnet/IP</span><span class="ctag">HVAC</span><span class="ctag">ESP32</span><span class="ctag">PID</span><span class="ctag">OTA</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 6–8 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 11 -->
+  <div class="project-card" data-category="robotics vision"
+    data-id="PRJ-011" data-difficulty="Pro" data-diff-class="diff-pro"
+    data-duration="14–18 weeks" data-category-label="Robotics / SLAM"
+    data-img="https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=800&q=80"
+    data-title="Differential Drive Robot with 2D LiDAR SLAM & Autonomous Navigation"
+    data-tags="ROS2,SLAM-Toolbox,Nav2,LiDAR,RPi5,Cartographer,Costmap"
+    data-content="## Project Overview
+
+Build a differential drive mobile robot that constructs a 2D occupancy grid map of an unknown environment using SLAM Toolbox (ROS 2), then autonomously navigates to waypoints using Nav2 while avoiding static and dynamic obstacles via a real-time costmap.
+
+## Hardware
+
+- **Base:** Custom aluminium frame, 2× 12V geared DC motors, rubber wheels
+- **Compute:** Raspberry Pi 5 (8GB) running Ubuntu 24.04 + ROS 2 Jazzy
+- **LiDAR:** RPLIDAR A1M8 (360°, 5.5m range, 10Hz)
+- **Odometry:** 2× AMT103 magnetic encoders (2048 CPR)
+- **IMU:** BNO055 (fused quaternion output, I2C)
+- **Motor Driver:** Cytron MDD10A dual channel
+- **Battery:** 4S LiPo 14.8V, 5000mAh
+
+## ROS 2 Node Architecture
+
+```
+/rplidar_ros       → /scan (LaserScan)
+/encoder_odom_node → /odom (Odometry)
+/bno055_node       → /imu (Imu)
+/slam_toolbox      → /map (OccupancyGrid) + TF: map→odom
+/nav2_bringup      → /cmd_vel (Twist) via costmap + planner
+/motor_driver_node ← /cmd_vel → CAN/Serial to Cytron driver
+```
+
+## Odometry Node
+
+```python
+class EncoderOdomNode(Node):
+    def __init__(self):
+        super().__init__('encoder_odom')
+        self.x = self.y = self.theta = 0.0
+        self.timer = self.create_timer(0.02, self.update_odom)  # 50Hz
+
+    def update_odom(self):
+        dl = self.read_encoder(LEFT)  * WHEEL_CIRCUMFERENCE / ENCODER_CPR
+        dr = self.read_encoder(RIGHT) * WHEEL_CIRCUMFERENCE / ENCODER_CPR
+
+        d_center = (dl + dr) / 2.0
+        d_theta  = (dr - dl) / WHEEL_BASE
+
+        self.x     += d_center * math.cos(self.theta + d_theta / 2)
+        self.y     += d_center * math.sin(self.theta + d_theta / 2)
+        self.theta += d_theta
+
+        self.publish_odom(self.x, self.y, self.theta)
+```
+
+## SLAM Toolbox Config (slam_params.yaml)
+
+```yaml
+slam_toolbox:
+  ros__parameters:
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    scan_topic: /scan
+    odom_frame: odom
+    base_frame: base_link
+    map_frame: map
+    resolution: 0.05        # 5cm cells
+    max_laser_range: 5.0
+    loop_search_maximum_distance: 3.0
+    do_loop_closing: true
+```
+
+## Nav2 Costmap Layers
+
+- **Static Layer:** Occupancy grid from SLAM
+- **Obstacle Layer:** Real-time LiDAR obstacles
+- **Inflation Layer:** 25cm robot radius + 10cm margin
+- **Planner:** NavFn (global), DWB (local — Dynamic Window Approach)
+
+## Safety Notes
+
+- Minimum obstacle clearance: 20cm in Nav2 inflation radius config
+- If LiDAR scan drops > 500ms: publish zero velocity, alert operator
+- Encoder sanity check: if left/right speeds diverge > 3× for 500ms, halt (wheel slip detected)
+- Physical emergency stop mushroom button — hardwired motor power cutoff
+
+## Deliverables
+
+- Full ROS 2 workspace (launch files, configs, custom nodes)
+- map.yaml + map.pgm of lab environment
+- Autonomous navigation demo: 5-waypoint tour, 0 collisions
+- SLAM accuracy evaluation (ground truth vs SLAM map overlay)
+- Video: manual mapping phase + autonomous navigation phase">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=800&q=80" alt="Mobile Robot SLAM" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Robotics / SLAM</span>
+      <span class="card-difficulty diff-pro">Production</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-011</div>
+      <div class="card-title">Differential Drive Robot with LiDAR SLAM & Autonomous Navigation</div>
+      <div class="card-desc">ROS 2 mobile robot that builds its own map using SLAM Toolbox then navigates autonomously with Nav2, DWB local planner, and real-time costmap obstacle avoidance.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">ROS 2</span><span class="ctag">SLAM</span><span class="ctag">Nav2</span><span class="ctag">LiDAR</span><span class="ctag">RPi5</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 14–18 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 12 -->
+  <div class="project-card" data-category="embedded iot"
+    data-id="PRJ-012" data-difficulty="Intermediate" data-diff-class="diff-intermediate"
+    data-duration="4–6 weeks" data-category-label="Embedded / Power"
+    data-img="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&q=80"
+    data-title="Smart EV Charging Station with OCPP 1.6 Communication"
+    data-tags="ESP32,OCPP,EV-Charging,CT-Sensor,RFID,AC-Control,IoT"
+    data-content="## Project Overview
+
+Build a single-phase AC EV charging station controller implementing a subset of OCPP 1.6J (Open Charge Point Protocol) over WebSocket. The station authenticates users via RFID, measures charging energy with a CT clamp, controls a contactor for AC connection, and reports session data to a central management system.
+
+## Hardware
+
+- **MCU:** ESP32 (WiFi native for OCPP WebSocket)
+- **RFID:** MFRC522 (SPI) for user authentication
+- **CT Sensor:** SCT-013-030 non-invasive clamp + ADS1115 ADC
+- **Energy Meter:** Pulse output (1000 pulses/kWh) from DIN rail meter
+- **Contactor:** 32A single-phase, 24VAC coil, MOSFET driven
+- **Pilot Signal:** SAE J1772 Control Pilot — PWM duty = max current offer
+- **Display:** 128×64 OLED (SSD1306 I2C)
+
+## OCPP 1.6 WebSocket Handshake
+
+```c
+// OCPP uses JSON over WebSocket — Charge Point initiates
+// Message format: [MessageTypeId, UniqueId, Action, Payload]
+
+// BootNotification on startup
+const char *boot_msg = &quot;[2,\&quot;001\&quot;,\&quot;BootNotification\&quot;,&quot;
+    &quot;{\&quot;chargePointModel\&quot;:\&quot;SmartEVSE-v1\&quot;,&quot;
+    &quot;\&quot;chargePointVendor\&quot;:\&quot;LabProjects\&quot;}]&quot;;
+ws_send(boot_msg);
+```
+
+## J1772 Pilot Signal
+
+```c
+// Duty cycle communicates max current to vehicle
+// 10% = 6A, 25% = 16A, 40% = 24A
+void Pilot_SetMaxCurrent(uint8_t amps)
+{
+    float duty = (amps <= 51) ? (amps / 0.6f) : ((amps / 2.5f) + 64);
+    Timer_SetPWMDuty(PILOT_TIMER, duty);
+}
+
+// State machine: State A (no vehicle) → B (connected) → C (charging)
+```
+
+## Energy Measurement
+
+```c
+// Read CT clamp via ADS1115 — compute RMS current
+float measure_rms_current(void)
+{
+    float sum_sq = 0;
+    for (int i = 0; i < 1000; i++) {
+        float sample = ads1115_read_mv() / CT_BURDEN_RESISTOR_OHM;
+        sample = (sample * CT_TURNS_RATIO); // back to primary amps
+        sum_sq += sample * sample;
+        vTaskDelay(1);  // ~1kHz sampling
+    }
+    return sqrtf(sum_sq / 1000.0f);
+}
+```
+
+## RFID Authentication Flow
+
+```c
+// 1. User presents RFID card
+// 2. Send Authorize.req to CSMS with idTag
+// 3. CSMS responds Authorize.conf (Accepted/Blocked/Invalid)
+// 4. If accepted → close contactor, start session, send StartTransaction.req
+// 5. On card re-present → send StopTransaction.req, open contactor
+```
+
+## Safety Notes
+
+- Contactor must NOT close until J1772 State C detected from vehicle
+- Ground fault detection: measure PE-N voltage — halt if > 30V AC
+- Overcurrent protection: open contactor if measured current > rated + 15%
+- OCPP heartbeat every 60s — if CSMS unreachable for 5 min, allow offline transactions with cached ID whitelist
+
+## Deliverables
+
+- ESP32 firmware with OCPP 1.6J subset (BootNotification, Authorize, StartTransaction, StopTransaction, MeterValues, Heartbeat)
+- J1772 pilot signal oscilloscope captures for all states
+- Energy measurement accuracy test (vs calibrated reference meter)
+- RFID whitelist management UI (internal web page)
+- CSMS integration test report using SteVe open-source CSMS">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&q=80" alt="EV Charging" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Embedded / Power</span>
+      <span class="card-difficulty diff-intermediate">Intermediate</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-012</div>
+      <div class="card-title">Smart EV Charging Station with OCPP 1.6 Communication</div>
+      <div class="card-desc">ESP32-based AC charging controller with J1772 pilot, RFID auth, CT energy metering, contactor control, and OCPP 1.6J WebSocket integration with a central CSMS.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">OCPP 1.6</span><span class="ctag">J1772</span><span class="ctag">ESP32</span><span class="ctag">RFID</span><span class="ctag">AC Control</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 4–6 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 13 -->
+  <div class="project-card" data-category="robotics control vision"
+    data-id="PRJ-013" data-difficulty="Pro" data-diff-class="diff-pro"
+    data-duration="18–22 weeks" data-category-label="Drone / Control"
+    data-img="https://images.unsplash.com/photo-1527977966376-1c8408f9f108?w=800&q=80"
+    data-title="Custom Quadrotor Flight Controller — Attitude Control from IMU to Motors"
+    data-tags="STM32,Drone,Madgwick,PID,PWM,ESC,Attitude-Control,IMU"
+    data-content="## Project Overview
+
+Build a complete quadrotor flight controller from scratch on STM32F7. Implement a Madgwick AHRS filter for attitude estimation, a three-axis attitude PID controller (roll/pitch/yaw), motor mixing, and DSHOT600 communication to brushless ESCs — no ArduPilot or Betaflight. Every layer of the flight stack is hand-written and understood.
+
+## Engineering Challenge
+
+This is one of the most demanding embedded projects possible at student level. The main loop must run at 2kHz (500μs budget). Attitude estimation, PID computation, motor mixing, and DSHOT protocol generation must all complete within that budget. Any overrun causes instability. Debugging a crashing aircraft is expensive and dangerous.
+
+## Hardware
+
+- **MCU:** STM32F745 (216MHz, FPU)
+- **IMU:** ICM-42688-P (SPI at 24MHz, 32kHz ODR)
+- **Barometer:** BMP388 (altitude hold)
+- **RC Receiver:** ELRS (ExpressLRS) 2.4GHz, CRSF protocol over UART
+- **ESCs:** 4× BLHeli32 (40A), DSHOT600 protocol
+- **Frame:** 5-inch carbon fibre racing frame
+- **Battery:** 4S 1500mAh LiPo
+
+## Madgwick AHRS Filter
+
+```c
+// Sebastian Madgwick's gradient descent filter
+// β gain: 0.1 for slow/stable flight, higher for fast response
+void Madgwick_Update(float gx, float gy, float gz,
+                     float ax, float ay, float az, float dt)
+{
+    float q0 = q[0], q1 = q[1], q2 = q[2], q3 = q[3];
+
+    // Normalise accelerometer
+    float norm = invSqrt(ax*ax + ay*ay + az*az);
+    ax *= norm; ay *= norm; az *= norm;
+
+    // Gradient descent step
+    float s0 = -2.0f*q2*(2.0f*q1*q3 - 2.0f*q0*q2 - ax)
+               +2.0f*q3*(2.0f*q0*q1 + 2.0f*q2*q3 - ay)
+               -4.0f*q0*(1.0f - 2.0f*q1*q1 - 2.0f*q2*q2 - az);
+    // ... (full implementation in firmware)
+
+    // Integrate gyroscope
+    q[0] += 0.5f*dt*(-q1*gx - q2*gy - q3*gz);
+    q[1] += 0.5f*dt*( q0*gx + q2*gz - q3*gy);
+    q[2] += 0.5f*dt*( q0*gy - q1*gz + q3*gx);
+    q[3] += 0.5f*dt*( q0*gz + q1*gy - q2*gx);
+}
+```
+
+## Cascaded PID (Attitude → Rate → Motor)
+
+```c
+// Outer loop: attitude error → rate setpoint (100Hz)
+float roll_rate_sp  = PID_Update(&att_pid_roll,  target_roll  - current_roll,  dt);
+float pitch_rate_sp = PID_Update(&att_pid_pitch, target_pitch - current_pitch, dt);
+float yaw_rate_sp   = PID_Update(&att_pid_yaw,   target_yaw   - current_yaw,   dt);
+
+// Inner loop: rate error → motor delta (2kHz)
+float roll_out  = PID_Update(&rate_pid_roll,  roll_rate_sp  - gyro_x, dt);
+float pitch_out = PID_Update(&rate_pid_pitch, pitch_rate_sp - gyro_y, dt);
+float yaw_out   = PID_Update(&rate_pid_yaw,   yaw_rate_sp   - gyro_z, dt);
+```
+
+## Motor Mixing (X-Frame)
+
+```c
+// X-frame: M1=FR, M2=BL (CW), M3=FL, M4=BR (CCW)
+motor[0] = throttle + roll_out - pitch_out - yaw_out;  // Front-Right
+motor[1] = throttle - roll_out + pitch_out - yaw_out;  // Back-Left
+motor[2] = throttle - roll_out - pitch_out + yaw_out;  // Front-Left
+motor[3] = throttle + roll_out + pitch_out + yaw_out;  // Back-Right
+```
+
+## DSHOT600 Protocol
+
+```c
+// DSHOT600: 600kbit/s, 16-bit frame (11-bit throttle + telemetry + CRC)
+void DSHOT_Send(uint16_t throttle_value, bool telemetry_request)
+{
+    uint16_t packet = (throttle_value << 5) | (telemetry_request << 4);
+    uint8_t  crc    = (packet ^ (packet >> 4) ^ (packet >> 8)) & 0x0F;
+    packet |= crc;
+    // Output via DMA to TIM1 CCR (bit-bang via timer DMA) at 600kHz
+    DMA_TransmitDSHOT(packet);
+}
+```
+
+## Tuning Sequence
+
+1. Bench test only — props off. Verify attitude estimation accuracy
+2. Props on, tethered to bench — verify motors spin correct direction
+3. Low-gain hover test in large open space, very low altitude
+4. Tune rate PIDs: P gain until oscillation, then back off 30%
+5. Tune attitude PIDs: slower response, more stable
+
+## Critical Safety Rules
+
+- ALWAYS arm/disarm with dedicated switch — never auto-arm on power
+- Implement motor kill switch on RC channel 5 with hard MCU disable
+- Never tune indoors — any instability indoors means property damage
+- Implement minimum battery voltage cutoff: 3.5V per cell → immediate land signal
+- Log IMU, PID states, and motor outputs to onboard flash for crash analysis
+
+## Deliverables
+
+- Full STM32 firmware source with documented PID and AHRS modules
+- Blackbox log analysis (similar to Betaflight blackbox format)
+- PID step response analysis at hover
+- Hover stability demonstration: 30 seconds hands-off in no-wind conditions
+- Video: arm, hover, manoeuvre, land, disarm sequence">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1527977966376-1c8408f9f108?w=800&q=80" alt="Quadrotor Drone" loading="lazy"/>
+      <div class="card-img-overlay"></div>
+      <span class="card-category-badge">Drone / Control</span>
+      <span class="card-difficulty diff-pro">Production</span>
+    </div>
+    <div class="card-body">
+      <div class="card-id">PRJ-013</div>
+      <div class="card-title">Custom Quadrotor Flight Controller — Attitude Control from IMU to Motors</div>
+      <div class="card-desc">Full flight controller from scratch on STM32F7 — Madgwick AHRS, cascaded rate/attitude PIDs at 2kHz, DSHOT600 ESC communication, and CRSF RC protocol. No ArduPilot.</div>
+      <div class="card-tags">
+        <span class="ctag ctag-hot">STM32F7</span><span class="ctag">Madgwick</span><span class="ctag">DSHOT600</span><span class="ctag">PID</span><span class="ctag">Quadrotor</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-duration">⏱ 18–22 weeks</span>
+        <span class="card-open">→ View Details</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end projects-grid -->
+
+<!-- ── MODAL ── -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox">
+    <img id="modalHeroImg" class="modal-hero-img" src="" alt=""/>
+    <div class="modal-hero-overlay"></div>
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-content">
+      <div class="modal-meta">
+        <span class="modal-id" id="modalId"></span>
+        <span class="modal-diff" id="modalDiff"></span>
+      </div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-tags" id="modalTags"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Minimal Markdown renderer ──
+  function md(text) {
+    return text
+      .replace(/```(\w*)\n([\s\S]*?)```/g, (_,lang,code) =>
+        `<pre><code>${code.replace(/</g,'&lt;').replace(/>/g,'&gt;').trimEnd()}</code></pre>`)
+      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
+      .replace(/(<li>.*<\/li>\n?)+/g, s => `<ul>${s}</ul>`)
+      .replace(/^\|(.+)\|$/gm, row => {
+        if (/^[\|\s\-:]+$/.test(row)) return '';
+        const cells = row.split('|').filter(c=>c.trim()).map(c=>`<td>${c.trim()}</td>`).join('');
+        return `<tr>${cells}</tr>`;
+      })
+      .replace(/(<tr>[\s\S]*?<\/tr>)/g, s => `<table style="width:100%;border-collapse:collapse;margin:12px 0">${s}</table>`)
+      .split(/\n{2,}/)
+      .map(b => {
+        b = b.trim();
+        if (!b) return '';
+        if (/^<(h[23]|pre|ul|table)/.test(b)) return b;
+        return `<p>${b.replace(/\n/g,' ')}</p>`;
+      }).join('\n');
+  }
+
+  // ── Open modal ──
+  document.querySelectorAll('.project-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const tags = (card.dataset.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+      const diffClass = card.dataset.diffClass || 'diff-intermediate';
+
+      document.getElementById('modalHeroImg').src = card.dataset.img || '';
+      document.getElementById('modalId').textContent = card.dataset.id;
+      document.getElementById('modalTitle').textContent = card.dataset.title;
+
+      const diffEl = document.getElementById('modalDiff');
+      diffEl.textContent = card.dataset.difficulty;
+      diffEl.className = 'modal-diff ' + diffClass;
+
+      document.getElementById('modalTags').innerHTML =
+        tags.map((t,i) => `<span class="ctag ${i===0?'ctag-hot':''}">${t}</span>`).join('');
+
+      document.getElementById('modalBody').innerHTML = md(card.dataset.content || '');
+
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('open');
+      document.getElementById('modalBox').scrollTop = 0;
+    });
+  });
+
+  // ── Close modal ──
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalBackdrop').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalBackdrop')) closeModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+  // ── Filter buttons ──
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.project-card').forEach(card => {
+        const cats = card.dataset.category || '';
+        card.style.display = (filter === 'all' || cats.includes(filter)) ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>
